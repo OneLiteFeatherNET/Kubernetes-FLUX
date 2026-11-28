@@ -17,7 +17,7 @@ spec:
                 value: feather-low
         images:
           - name: ghcr.io/onelitefeathernet/ingot
-            digest: sha256:caab623c2968c4a7ca84f842ca71fb21746375695e8923a578dabcec8208b97c # {"$imagepolicy": "flux-system:ingot-staging:digest"}
+            digest: sha256:d30d9e78d1b39eda21ee1dbb7b0d97e87e85427455ad482021ffedc7bbc19a25 # {"$imagepolicy": "flux-system:ingot-staging:digest"}
   values:
     # Ingot is a drop-in fork of Reposilite. `tag` is mandatory, not cosmetic:
     # without it the chart asks for a tag that does not exist. Bump it together
