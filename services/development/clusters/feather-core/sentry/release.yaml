@@ -77,6 +77,12 @@ spec:
     pgbouncer:
       enabled: false
 
+    # The chart renders SAMPLED_DEFAULT_RATE as 1.0 when unset (Sentry's own
+    # default is 0.00075), so Sentry traced its own tasks in full. Must stay
+    # non-zero: the chart's `default 1.0` treats 0 as unset.
+    global:
+      sampledDefaultRate: 0.00075
+
     system:
       url: "https://sentry.onelitefeather.net"
       adminEmail: "themeinerlp@onelitefeather.net"
@@ -140,6 +146,10 @@ spec:
                 pass
 
         request_started.connect(_strip_saml_sp_entity_id_slash, weak=False)
+
+        # Sentry hard-codes its own clock_pulse task at a sample rate of 1.0,
+        # one trace per minute and process; this map overrides SAMPLED_TASKS.
+        ADDITIONAL_SAMPLED_TASKS = {"sentry.monitors.tasks.clock_pulse": 0.001}
 
     user:
       create: true
