@@ -6,11 +6,27 @@ generatorOptions:
 resources:
   - ../../../base/reposilite/
   - repositories-pvc.yaml
-  - dashboard.yaml
   - ingress.yaml
   - ingot-nats.yaml
 patches:
   - path: release.yaml
+  # The chart comes from the Ingot repository at the pinned commit (ingot-chart in foundation-sources).
+  - target:
+      group: helm.toolkit.fluxcd.io
+      version: v2
+      kind: HelmRelease
+      name: reposilite
+    patch: |-
+      - op: replace
+        path: /spec/chart
+        value:
+          spec:
+            chart: ./charts/ingot
+            sourceRef:
+              kind: GitRepository
+              name: ingot-chart
+              namespace: flux-system
+            reconcileStrategy: Revision
   # Namespace name comes from the namespace transformer; only the label is added.
   - target:
       kind: Namespace
@@ -29,8 +45,8 @@ secretGenerator:
   - name: ingot-nats-config
     files:
       - nats.conf=ingot-nats.sops.conf
-  # The Ingot user credentials (NKEY seed, so encrypted). Mounted into the Ingot backends at
-  # /app/cluster/ingot-staging.creds (release.yaml).
+  # The Ingot user credentials (NKEY seed, so encrypted). The chart mounts them at
+  # /etc/ingot/cluster/nats.creds (release.yaml).
   - name: ingot-nats-creds
     files:
-      - ingot-staging.creds=ingot-nats-creds.sops.conf
+      - nats.creds=ingot-nats-creds.sops.conf
