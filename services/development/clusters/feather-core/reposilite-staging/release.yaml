@@ -8,26 +8,72 @@ spec:
   postRenderers:
     - kustomize:
         patches:
+          # The chart cannot express these, so they stay here. The server volume patch keeps the
+          # NATS seed at 0440: readable by the service user and nobody else, as before.
           - target:
               kind: Deployment
-              name: reposilite
+              name: ingot
             patch: |
-              - op: add
-                path: /spec/template/spec/priorityClassName
-                value: feather-low
+              apiVersion: apps/v1
+              kind: Deployment
+              metadata:
+                name: ingot
+              spec:
+                template:
+                  spec:
+                    priorityClassName: feather-low
+                    enableServiceLinks: false
+                    volumes:
+                      - name: ingot-cluster-credentials
+                        secret:
+                          secretName: ingot-nats-creds
+                          defaultMode: 288
+          - target:
+              kind: Deployment
+              name: ingot-dashboard
+            patch: |
+              apiVersion: apps/v1
+              kind: Deployment
+              metadata:
+                name: ingot-dashboard
+              spec:
+                template:
+                  spec:
+                    enableServiceLinks: false
         images:
-          - name: ghcr.io/onelitefeathernet/ingot
-            digest: sha256:27d11454a6d5987f8d43af9e2ed5a0dc602fc472067e417c857e1b8a30f5378e # {"$imagepolicy": "flux-system:ingot-staging:digest"}
+          # The dashboard image has no digest value in the chart, so its digest lives here.
+          - name: ghcr.io/onelitefeathernet/ingot-dashboard
+            digest: sha256:bb24fa4b319a8d4207837dc306e8f065a5cd0caedab66072202939e5ca0ee3bf # {"$imagepolicy": "flux-system:ingot-dashboard-staging:digest"}
   values:
-    # Ingot is a drop-in fork of Reposilite. `tag` is mandatory, not cosmetic:
-    # without it the chart asks for a tag that does not exist. Bump it together
-    # with the chart pin above.
+    # Ingot's own chart, see foundation/sources/clusters/feather-core/sources/ingot-chart.yaml for the pinned commit.
+    # `fullnameOverride` names the objects ingot and ingot-dashboard. The release name stays reposilite.
+    fullnameOverride: ingot
+    mode: split
     image:
       name: ghcr.io/onelitefeathernet/ingot
-      # Follows the nightly tag. The digest lives in postRenderers.images below,
-      # which the chart's name:tag template cannot carry; the rendered image is
-      # name@digest.
+      # Follows the nightly tag. The digest is set by the image automation; the chart renders name@digest.
       tag: "nightly"
+      digest: sha256:27d11454a6d5987f8d43af9e2ed5a0dc602fc472067e417c857e1b8a30f5378e # {"$imagepolicy": "flux-system:ingot-staging:digest"}
+    # The MariaDB connection string, read from the key DATABASE of the SOPS-encrypted Secret.
+    database:
+      existingSecret: reposilite-secrets
+      secretKey: DATABASE
+    # Cluster bus broker (ingot-nats.yaml). The chart mounts the credentials as nats.creds.
+    clusterBus:
+      url: "nats://ingot-nats.reposilite-staging.svc.cluster.local:4222"
+      credentialsSecret: ingot-nats-creds
+    # Java agent injected by the chart. Telemetry keeps the service name of the staging series.
+    opentelemetry:
+      enabled: true
+      serviceName: reposilite-staging
+      endpoint: "http://alloy-receiver.grafana.svc.cluster.local:4317"
+      # Reposilite has no native Prometheus endpoint -- OTel's JVM + HTTP
+      # server auto-instrumentation is the only source of metrics here.
+      metricsExporter: otlp
+      # Logs stay off: Reposilite's console output already ships via the
+      # container-stdout -> alloy-logs -> Loki path (format=ansi stage),
+      # so OTLP logs would just duplicate it.
+      logsExporter: none
     deployment:
       # Two backends behind the dashboard, to test Ingot in a multi-instance setup. They share the
       # filesystem repositories through the RWX volume below and the database through MariaDB.
@@ -58,31 +104,7 @@ spec:
         # Reposilite's console logger emits ANSI SGR color codes with no JSON
         # option; opts into the alloy-logs ANSI-strip + level-extract stage.
         logs.onelitefeather.net/format: ansi
-      # otis/vulpes-backend pattern: init container copies the OTel Java
-      # agent jar into an emptyDir the main container mounts read-only.
-      initContainers:
-        - name: otel-agent
-          image: ghcr.io/open-telemetry/opentelemetry-operator/autoinstrumentation-java:2.30.0
-          command: ["cp", "/javaagent.jar", "/otel/javaagent.jar"]
-          securityContext:
-            allowPrivilegeEscalation: false
-            readOnlyRootFilesystem: true
-            capabilities:
-              drop:
-                - ALL
-          resources:
-            requests:
-              cpu: 10m
-              memory: 32Mi
-            limits:
-              cpu: 100m
-              memory: 64Mi
-          volumeMounts:
-            - name: otel-agent
-              mountPath: /otel
       additionalVolumes:
-        - name: otel-agent
-          emptyDir: {}
         - name: tmp
           emptyDir: {}
         # tinylog's RollingFileWriter writes here; without this the read-only
@@ -94,42 +116,13 @@ spec:
         - name: repositories
           persistentVolumeClaim:
             claimName: reposilite-staging-repositories
-        # User credentials of the staging NATS broker (ingot-nats.yaml). defaultMode 0440 with the
-        # fsGroup above keeps the seed readable by the service user and nobody else.
-        - name: ingot-nats-creds
-          secret:
-            secretName: ingot-nats-creds
-            defaultMode: 288
       additionalVolumeMounts:
-        - name: otel-agent
-          mountPath: /otel
-          readOnly: true
         - name: tmp
           mountPath: /tmp
         - name: logging
           mountPath: /var/log/reposilite/
         - name: repositories
           mountPath: /app/data/repositories
-        - name: ingot-nats-creds
-          mountPath: /app/cluster/ingot-staging.creds
-          subPath: ingot-staging.creds
-          readOnly: true
-    ## Readiness and liveness probes
-    probes:
-      port: 8080 # The port Reposilite is running on inside the pod.
-      scheme: "HTTP" # Scheme to use in GET requests.
-      readiness:
-        initialDelaySeconds: 30
-        periodSeconds: 10
-        timeoutSeconds: 1
-        successThreshold: 1
-        failureThreshold: 1
-      liveness:
-        initialDelaySeconds: 30
-        periodSeconds: 10
-        timeoutSeconds: 2
-        successThreshold: 1
-        failureThreshold: 3
     persistence:
       enabled: false
     rollingUpdate:
@@ -158,8 +151,32 @@ spec:
             podAffinityTerm:
               labelSelector:
                 matchLabels:
-                  app.kubernetes.io/name: reposilite
+                  app.kubernetes.io/name: ingot
+                  app.kubernetes.io/instance: reposilite
               topologyKey: kubernetes.io/hostname
+    # Server and dashboard each get a PodDisruptionBudget from the chart.
+    podDisruptionBudget:
+      enabled: true
+    dashboard:
+      replicas: 2
+      image:
+        # Only names the image; the digest above replaces the tag.
+        tag: "nightly"
+      podLabels:
+        logs.onelitefeather.net/env: staging
+      rollingUpdate:
+        maxUnavailable: 1
+        maxSurge: 1
+      affinity:
+        podAntiAffinity:
+          preferredDuringSchedulingIgnoredDuringExecution:
+            - weight: 100
+              podAffinityTerm:
+                labelSelector:
+                  matchLabels:
+                    app.kubernetes.io/name: ingot
+                    app.kubernetes.io/instance: reposilite-dashboard
+                topologyKey: kubernetes.io/hostname
     autoscaling:
       enabled: false
       minReplicas: 1
@@ -189,45 +206,13 @@ spec:
       # headroom on top of Reposilite's baseline heap use.
       - name: JAVA_OPTS
         value: "-Xmx256M -Dreposilite.s3.pathStyleAccessEnabled=true"
-      # The dashboard runs in its own Deployment (dashboard.yaml), so the backends do not answer for it.
+      # The dashboard runs in its own Deployment, so the backends do not answer for it.
       - name: INGOT_LOCAL_DEFAULTFRONTEND
         value: "false"
-      # Cluster bus broker (ingot-nats.yaml). Older Ingot images ignore these variables.
-      - name: INGOT_CLUSTER_URL
-        value: "nats://ingot-nats.reposilite-staging.svc.cluster.local:4222"
-      - name: INGOT_CLUSTER_CREDENTIALS
-        value: "/app/cluster/ingot-staging.creds"
       # Requests reach the backends through the Cloudflare tunnel and the dashboard, both pods. Only
       # a peer from the pod network may name the client in X-Forwarded-For, so the login lockout
       # counts the real client, not whatever address a request claims. Older images ignore it.
       - name: INGOT_TRUSTED_PROXIES
         value: "10.244.0.0/16,fd83:4192:3b5e:1500::/56"
-      - name: REPOSILITE_LOCAL_DATABASE
-        valueFrom:
-          secretKeyRef:
-            name: reposilite-secrets
-            key: DATABASE
-      - name: JDK_JAVA_OPTIONS
-        value: "-javaagent:/otel/javaagent.jar"
-      - name: OTEL_SERVICE_NAME
-        value: "reposilite-staging"
-      - name: OTEL_TRACES_EXPORTER
-        value: "otlp"
-      # Reposilite has no native Prometheus endpoint -- OTel's JVM + HTTP
-      # server auto-instrumentation is the only source of metrics here.
-      - name: OTEL_METRICS_EXPORTER
-        value: "otlp"
-      # Logs stay off: Reposilite's console output already ships via the
-      # container-stdout -> alloy-logs -> Loki path (format=ansi stage),
-      # so OTLP logs would just duplicate it.
-      - name: OTEL_LOGS_EXPORTER
-        value: "none"
-      # alloy-receiver (not tempo-gateway directly): unlike traces-only
-      # otis/vulpes-backend, this needs metrics fanned out to Mimir too,
-      # which only alloy-receiver's OTLP gateway does.
-      - name: OTEL_EXPORTER_OTLP_ENDPOINT
-        value: "http://alloy-receiver.grafana.svc.cluster.local:4317"
-      - name: OTEL_EXPORTER_OTLP_PROTOCOL
-        value: "grpc"
     ingress:
       enabled: false

@@ -1,5 +1,6 @@
 # HelmReleases flux-local cannot render in CI, as clusters/feather-core::<kustomization>::<namespace>/<name>.
 # Harbor OCI charts need pull credentials (401 without them); the sturnus, corvus, menura and grus charts live in another repo.
+# The staging chart is ./charts/ingot of the Ingot repository (GitRepository ingot-chart), not in this repo.
 clusters/feather-core::products::sturnus/sturnus
 clusters/feather-core::products::corvus/corvus
 clusters/feather-core::products::menura/menura
@@ -12,3 +13,4 @@ clusters/feather-core::products-dev::stelaris-dev/stelaris-ui-dev
 clusters/feather-core::products-dev::vulpes-dev/vulpes-backend-dev
 clusters/feather-core::products-dev::vulpes-dev/vulpes-generator-dev
 clusters/feather-core::products::blackhole/blackhole
+clusters/feather-core::services-development::reposilite-staging/reposilite
