@@ -151,6 +151,11 @@ spec:
         # one trace per minute and process; this map overrides SAMPLED_TASKS.
         ADDITIONAL_SAMPLED_TASKS = {"sentry.monitors.tasks.clock_pulse": 0.001}
 
+        # Send Sentry's own telemetry (cron check-ins of its scheduled tasks,
+        # about 40k a day) to the in-cluster relay instead of out through
+        # Cloudflare. The key is the public DSN shown on the login page.
+        SENTRY_SDK_CONFIG["backend_dsn"] = "http://cc592ebdb22986864e4202aa0b90d1ed@sentry-relay.sentry.svc.cluster.local:3000/1"
+
     user:
       create: true
       email: "themeinerlp@onelitefeather.net"
