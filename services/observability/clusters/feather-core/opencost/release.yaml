@@ -78,6 +78,9 @@ spec:
               regex: daemonset_arguments
             - action: labeldrop
               regex: label_(topology_location_.+|rook_version|ceph_version|pod_template_hash)
+            # *_annotations carries last-applied blobs (banzaicloud.com/last-applied ~4-9 KB).
+            - action: labeldrop
+              regex: annotation_.*last_applied.*
 
       ui:
         enabled: true
