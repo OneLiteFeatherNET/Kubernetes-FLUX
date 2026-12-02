@@ -49,9 +49,8 @@ spec:
           max_concurrent: 16
         limits:
           compactor_blocks_retention_period: 365d
-          # Temporarily 600k since 2026-07-13 (duplicate series from the
-          # alloy-metrics clustering bug). Back to 400000 once
-          # cortex_ingester_memory_series settles near its ~275k baseline.
+          # 600k since 2026-07-13. The clustering-bug duplicates are gone
+          # (checked 2026-12-02); ~530k is real growth, so no revert to 400k.
           max_global_series_per_user: 600000
           # Raised after the default rejected the whole tenant; the 429
           # backpressure cascaded and dropped unrelated metrics. Revisit once
@@ -155,13 +154,15 @@ spec:
         size: 10Gi
     ingester:
       replicas: 3
+      # ~530k series used ~2.25Gi of the old 2.5Gi limit. Request stays below
+      # usage because fr01-wrk-xl-04 is ~96% requested.
       resources:
         requests:
           cpu: 100m
-          memory: 1536Mi
+          memory: 2Gi
         limits:
           cpu: "2"
-          memory: 2560Mi
+          memory: 4Gi
       affinity:
         nodeAffinity:
           requiredDuringSchedulingIgnoredDuringExecution:
