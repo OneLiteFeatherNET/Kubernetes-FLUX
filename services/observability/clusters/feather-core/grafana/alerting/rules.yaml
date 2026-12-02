@@ -2241,6 +2241,130 @@ groups:
           runbook_url: "https://outline.onelitefeather.dev/doc/explanation-betriebsfallen-im-feather-core-cluster-qgL9Dgd4Ra"
         labels:
           severity: critical
+      - uid: mimir-samples-discarded
+        title: Mimir discarding samples
+        condition: B
+        data:
+          - refId: A
+            relativeTimeRange:
+              from: 900
+              to: 0
+            datasourceUid: mimir
+            model:
+              editorMode: code
+              # Mimir answers 400 and the sender drops the whole batch, so this is silent data loss.
+              # sample-out-of-order is excluded: a steady ~50/min background with no action.
+              expr: 'sum by (reason) (increase(cortex_discarded_samples_total{reason!="sample-out-of-order"}[10m])) > 0'
+              instant: true
+              intervalMs: 1000
+              maxDataPoints: 43200
+              range: false
+              refId: A
+          - refId: B
+            relativeTimeRange:
+              from: 900
+              to: 0
+            datasourceUid: '-100'
+            model:
+              conditions:
+                - evaluator:
+                    params:
+                      - 0
+                    type: gt
+                  operator:
+                    type: and
+                  query:
+                    params:
+                      - B
+                  reducer:
+                    params: []
+                    type: last
+                  type: query
+              datasource:
+                type: __expr__
+                uid: '-100'
+              expression: A
+              intervalMs: 1000
+              maxDataPoints: 43200
+              refId: B
+              type: threshold
+        noDataState: OK
+        execErrState: Alerting
+        for: 15m
+        annotations:
+          summary: "Mimir discarded samples for reason {{ $labels.reason }} over the last 10 minutes. The sender gets a 400 and drops the batch without retrying, so metrics are lost silently."
+          problem: "Mimir discarding samples"
+          service: "Mimir"
+          threshold: "0 discarded samples in 10 min"
+          value_unit: "samples"
+          value_fmt: "%.0f"
+          location: "grafana"
+          check: "The alloy-metrics or alloy-receiver log names the reason and the offending series (err-mimir-*). label_value_too_long: drop the label at its ServiceMonitor; per_user_series_limit: see the series-limit alert."
+          check_command: "kubectl -n grafana logs alloy-metrics-0 -c alloy --since=15m | grep err-mimir"
+        labels:
+          severity: warning
+      - uid: mimir-series-limit-near
+        title: Mimir series limit nearly reached
+        condition: B
+        data:
+          - refId: A
+            relativeTimeRange:
+              from: 600
+              to: 0
+            datasourceUid: mimir
+            model:
+              editorMode: code
+              # Divide by 3 = replication factor. At 100% Mimir rejects every new series,
+              # which hits rollouts first (new pod => new series).
+              expr: 'sum(cortex_ingester_memory_series{job="grafana/ingester"}) / 3 / on () group_left () max(cortex_limits_defaults{limit_name="max_global_series_per_user"})'
+              instant: true
+              intervalMs: 1000
+              maxDataPoints: 43200
+              range: false
+              refId: A
+          - refId: B
+            relativeTimeRange:
+              from: 600
+              to: 0
+            datasourceUid: '-100'
+            model:
+              conditions:
+                - evaluator:
+                    params:
+                      - 0.9
+                    type: gt
+                  operator:
+                    type: and
+                  query:
+                    params:
+                      - B
+                  reducer:
+                    params: []
+                    type: last
+                  type: query
+              datasource:
+                type: __expr__
+                uid: '-100'
+              expression: A
+              intervalMs: 1000
+              maxDataPoints: 43200
+              refId: B
+              type: threshold
+        noDataState: Alerting
+        execErrState: Alerting
+        for: 30m
+        annotations:
+          summary: "The Mimir tenant is above 90% of max_global_series_per_user. At 100% Mimir rejects every new series, so pods that start after that have no metrics."
+          problem: "Mimir series limit over 90 % used"
+          service: "Mimir"
+          threshold: "< 90 % of max_global_series_per_user"
+          value_unit: "fraction used"
+          value_fmt: "%.2f"
+          location: "grafana"
+          check: "Find the jobs and metric names with the most series and drop unused ones in the alloy-metrics write_relabel_config. Raise the limit only together with the ingester memory."
+          check_command: "topk(15, count by (job) ({__name__=~\".+\"}))"
+        labels:
+          severity: warning
   - orgId: 1
     name: node_health
     folder: Core Services
