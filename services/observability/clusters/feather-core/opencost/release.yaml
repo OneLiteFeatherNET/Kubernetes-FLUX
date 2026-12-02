@@ -69,6 +69,10 @@ spec:
           internetNetworkEgress: "0"
 
       metrics:
+        # kube-state-metrics already exports the KSM v1 metrics OpenCost would
+        # duplicate (~2.8k series); keep only the ones KSM v2 lacks.
+        kubeStateMetrics:
+          emitKsmV1MetricsOnly: true
         serviceMonitor:
           enabled: true
           # Mimir rejects the whole batch for one series with >30 labels or a >2048-char value.

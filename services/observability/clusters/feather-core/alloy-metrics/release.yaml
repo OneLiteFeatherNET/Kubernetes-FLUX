@@ -123,6 +123,14 @@ spec:
                 max_shards           = 20
                 max_samples_per_send = 5000
               }
+
+              // ~25k series no dashboard or rule reads (checked 2026-12-02).
+              // _bucket only: _sum/_count stay for average latencies.
+              write_relabel_config {
+                source_labels = ["__name__"]
+                regex         = "prober_probe_duration_seconds_bucket|kubernetes_feature_enabled|envoy_(sds|cluster)_update_duration_bucket|container_memory_failures_total|container_blkio_device_usage_total|storage_operation_duration_seconds_bucket"
+                action        = "drop"
+              }
             }
 
             external_labels = {
