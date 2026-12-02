@@ -2822,7 +2822,7 @@ groups:
           check_command: "kubectl get certificate -A | grep -v True"
         labels:
           severity: critical
-      - uid: apiserver-client-certificate-expiring-soon
+      - uid: apiserver-client-cert-expiring-soon
         title: API server client certificate expiring within 14 days
         condition: B
         data:
@@ -2885,7 +2885,7 @@ groups:
           check_command: "talosctl -n <control-plane-node> get certificates"
         labels:
           severity: warning
-      - uid: kubelet-serving-certificate-expiring-soon
+      - uid: kubelet-serving-cert-expiring-soon
         title: Kubelet serving certificate expiring within 14 days
         condition: B
         data:
@@ -3837,3 +3837,10 @@ groups:
           check_command: "kubectl -n otis logs deploy/otis-micronaut --previous --tail=100"
         labels:
           severity: warning
+# Grafana 13.3.2 rejects rule UIDs over 40 characters; these were renamed to
+# *-cert-expiring-soon. File provisioning never removes rules on its own.
+deleteRules:
+  - orgId: 1
+    uid: apiserver-client-certificate-expiring-soon
+  - orgId: 1
+    uid: kubelet-serving-certificate-expiring-soon
