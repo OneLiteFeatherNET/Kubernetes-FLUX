@@ -46,7 +46,7 @@ spec:
       restartPolicy: Never
       containers:
         - name: apply-lifecycle
-          image: amazon/aws-cli:2.39.7@sha256:bba262340b0bc7cbf3a8a48612531263b56f4b280c4f036a07816af1b271bda0
+          image: amazon/aws-cli:2.43.1@sha256:2de590534d04800079d89d571cd7721f7e4b17112e8775e4f7f1fc68609de6cc
           env:
             - name: AWS_ACCESS_KEY_ID
               valueFrom:
