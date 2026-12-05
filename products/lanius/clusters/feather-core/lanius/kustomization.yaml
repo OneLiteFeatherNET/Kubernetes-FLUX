@@ -7,6 +7,8 @@ resources:
   - namespace.yaml
   - networkpolicy.yaml
   - lanius.yaml
+  - strix.yaml
+  - strix-cloudflare-tunnel.yaml
 
 # Same shared Harbor robot as the other apps in the private `onelitefeather` project
 # (Harbor answers anonymous pulls with 401; see products/otis for the pattern).
@@ -15,3 +17,7 @@ secretGenerator:
     type: kubernetes.io/dockerconfigjson
     files:
       - .dockerconfigjson=harbor.onelitefeather.dev.dockerconfigjson.sops.json
+  # Connection URL of the strix role on the session pooler (same password as role-strix).
+  - name: strix-db
+    envs:
+      - strix-db.sops.env
