@@ -3,7 +3,7 @@
 Two services from the OneLiteFeather honeypot project need to run in `feather-core`:
 
 - **Lanius** (repository `Lanius`, change `add-honeypot-server`): a low-interaction Minecraft Java honeypot. It must receive TCP 25565 from the internet with the real client address, and it exports telemetry to the in-cluster Alloy receiver.
-- **Strix** (repository `Strix`, change `add-stats-api`): a small Go API that reads Mimir and Loki and serves aggregates for the website. It needs a public HTTPS hostname.
+- **Strix** (repository `Strix`, change `add-stats-api`): a small Go API that reads Mimir and Loki, copies the honeypot's events from Loki into PostgreSQL (Loki keeps seven days, the per-bot views need 365), and serves totals and per-bot views for the website. It needs a public HTTPS hostname.
 
 The public address is a spare Hetzner IPv4 address. Its TCP 25565 is forwarded by fw01 (OPNsense in Helsinki, managed by hand, outside this repository) to a LoadBalancer VIP of the Cilium pool `lb-fr01`. The VIP is announced only from the Helsinki edge nodes, as in the change `add-helsinki-anycast-ingress`, so the honeypot runs on the Helsinki edge nodes.
 
@@ -16,6 +16,7 @@ Facts checked on 2026-12-05 (live cluster read-only, and the repository):
 - **Public tunnel:** the Cloudflare Tunnel Ingress controller runs in `cloudflare-tunnel-ingress-controller`. Its connector pods carry `app=controlled-cloudflared-connector` and `strrl.dev/cloudflare-tunnel-ingress-controller=controlled-cloudflared-connector`, and they run on fr01.
 - **Loki labels:** Alloy's `otelcol.exporter.loki` does not turn attributes into labels without hint attributes (`loki.resource.labels`, `loki.attribute.labels`; Context7, Grafana Alloy documentation). Loki derives `service_name` from the existing labels (`discover_service_name` in the Loki release).
 - **Firewall state (fw01):** the Helsinki change added `HEL01-IN` (import of the VIP prefixes, local preference 200), `HEL01-OUT` and `TO-SITES-OUT`. Task 5.2 of that change (community plus pool range) is not confirmed on fw01 from the repository; the operator confirms it.
+- **Database (repository, not checked live):** the shared CloudNativePG cluster `feather-core-cluster-pg` in `cnpg-system` (3 instances, `max_connections: 200`, 75 Gi on `ceph-rbd-fr01`). Session pooler `feather-core-cluster-pg-pooler-rw` (pooler label `cnpg.io/poolerName`), transaction pooler `-pooler-rw-tx`. Roles are listed in `cluster.yaml` with a basic-auth Secret `role-<name>`, databases are `Database` objects under `database/` (precedent: `ingot_staging`). A daily `ScheduledBackup` and the WAL archive go to the object store `s3-store`, which sets no `retentionPolicy`. No NetworkPolicy selects `cnpg-system` pods. The only other CloudNativePG cluster is the load-test cluster `ingot-loadtest-pg`, which disables backups.
 
 ## Goals / Non-Goals
 
@@ -23,7 +24,8 @@ Facts checked on 2026-12-05 (live cluster read-only, and the repository):
 
 - Lanius runs in its own namespace on two Helsinki edge nodes, reachable on the spare public address at TCP 25565 with the real client address.
 - Lanius telemetry reaches Mimir and Loki with the names the contract defines, verified on the live cluster before the public exposure.
-- Strix is reachable only as `GET /v1/stats` on a public HTTPS hostname, and internally for everything else.
+- Strix is reachable only as `GET /v1/stats`, `GET /v1/bots`, `GET /v1/bots/{ip}` and `GET /v1/activity` on a public HTTPS hostname, and internally for everything else.
+- Strix keeps the bot events for 365 days in its own database `strix` on the shared cluster, reached through the session pooler only (decision 11).
 - Each pod runs under the restricted Pod Security profile, with no service account token and an egress policy that allows only the required endpoints.
 - The firewall steps (port forward, source limits, BGP filter) are written as manual tasks with verification commands.
 
@@ -97,9 +99,9 @@ Facts checked on 2026-12-05 (live cluster read-only, and the repository):
 
 ### 5. Strix public route: Cloudflare Tunnel Ingress
 
-**Decision:** an Ingress with `ingressClassName: cloudflare-tunnel`, host `api-lanius.onelitefeather.net`, one path of type `Exact` on `/v1/stats` to the Strix Service on port 8080. The tunnel controller creates the DNS record and the tunnel route, as for `menura`.
+**Decision:** an Ingress with `ingressClassName: cloudflare-tunnel`, host `api-lanius.onelitefeather.net`, and four paths to the Strix Service on port 8080: `/v1/stats` (`Exact`), `/v1/bots` (`Exact`), `/v1/bots/` (`Prefix`, for `/v1/bots/{ip}`) and `/v1/activity` (`Exact`). No other path is routed. The tunnel controller creates the DNS record and the tunnel route, as for `menura`.
 
-**Consequences:** the connector pods (fr01) reach Strix through the pod network, so the NetworkPolicy admits them by namespace and pod label. Whether the controller treats `Exact` as an anchored match is verified with a request to `/v1/stats/x` (task 9.1).
+**Consequences:** the connector pods (fr01) reach Strix through the pod network, so the NetworkPolicy admits them by namespace and pod label. Whether the controller treats `Exact` as an anchored match is verified with a request to `/v1/stats/x`, which must return 404 (task 10.1). The `Prefix` is verified with `/v1/bots/notanip`, which must reach Strix and return its 400 (task 10.1).
 
 ### 6. Loki log labels: verify first, hint only if needed
 
@@ -119,7 +121,7 @@ Facts checked on 2026-12-05 (live cluster read-only, and the repository):
 
 - Namespace `lanius` with `pod-security.kubernetes.io/enforce: restricted`, `warn` and `audit` the same. Both images run non-root with a read-only root filesystem, no capabilities, and a RuntimeDefault seccomp profile, so no exception is needed (unlike `grus-dev`).
 - Lanius: `feather-high` priority (above `cloudnet-workload` and `feather-standard`, below `feather-platform`), requests 250m CPU and 512Mi memory, limits 1 CPU and 1Gi memory, `automountServiceAccountToken: false`, an `emptyDir` for `/tmp`, TCP readiness and liveness probes on 25565.
-- Strix: `feather-standard`, requests 50m CPU and 64Mi memory, limits 200m CPU and 128Mi memory, HTTP probes on `/readyz` and `/healthz`.
+- Strix: two replicas, `feather-standard`, requests 50m CPU and 64Mi memory, limits 200m CPU and 128Mi memory, HTTP probes on `/readyz` and `/healthz`. `STRIX_DATABASE_URL` comes from Secret `strix-db` (decision 11). Ingestion is serialised by the database advisory lock, so the second replica only serves the API.
 - Both have a PodDisruptionBudget with `maxUnavailable: 1`.
 
 **Consequences:** the memory request reserves about 1 GiB of the 5.2 GiB allocatable on each edge node for Lanius, which the CloudNet guard rails of the Helsinki change must account for. The numbers are a starting point; they are measured under the first scan (task 5.6).
@@ -130,10 +132,10 @@ Facts checked on 2026-12-05 (live cluster read-only, and the repository):
 - Lanius ingress: TCP 25565 from `0.0.0.0/0`. With `externalTrafficPolicy: Local` the source is the real client, so the policy sees it.
 - Lanius egress: DNS to `kube-dns` in `kube-system` (`k8s-app=kube-dns`, TCP and UDP 53); TCP 4318 to `alloy-receiver` pods in `grafana` (`app.kubernetes.io/instance=alloy-receiver`).
 - Strix ingress: TCP 8080 from the connector pods (`app=controlled-cloudflared-connector`) in `cloudflare-tunnel-ingress-controller`.
-- Strix egress: DNS as above; TCP 8080 to the `mimir-gateway` and `loki-gateway` pods in `grafana` (`app.kubernetes.io/component=gateway`, `app.kubernetes.io/instance` `mimir` or `loki`). The gateway pods listen on 8080; the Service port 80 is not what the policy matches.
+- Strix egress: DNS as above; TCP 8080 to the `mimir-gateway` and `loki-gateway` pods in `grafana` (`app.kubernetes.io/component=gateway`, `app.kubernetes.io/instance` `mimir` or `loki`). The gateway pods listen on 8080; the Service port 80 is not what the policy matches. TCP 5432 to the session pooler pods of `feather-core-cluster-pg-pooler-rw` in `cnpg-system` (label `cnpg.io/poolerName: feather-core-cluster-pg-pooler-rw`), and to no other database pod.
 - Kubelet probes come from the host and are not restricted by the policy (Cilium admits host probes).
 
-**Consequences:** a compromised Lanius process cannot reach the API server, other namespaces, the Helsinki MGMT network or the internet. A Strix change that needs another endpoint has to amend the policy in Git.
+**Consequences:** a compromised Lanius process cannot reach the API server, other namespaces, the Helsinki MGMT network or the internet. A Strix change that needs another endpoint has to amend the policy in Git. The repository has no NetworkPolicy on the Postgres side: `cnpg-system` accepts in-cluster traffic. This change adds none, so the Strix egress rule is the only restriction on the database path; a policy on the pooler is a separate change.
 
 ### 9. Images and pull secret
 
@@ -145,9 +147,42 @@ Facts checked on 2026-12-05 (live cluster read-only, and the repository):
 1. Deploy Lanius and its policies (pull request 1), with no port forward.
 2. Verify the telemetry from inside the cluster (group 5).
 3. Expose the honeypot through the port forward and the pf limits (group 6, manual).
-4. Deploy Strix and publish its hostname (pull request 2), once the honeypot has produced data.
+4. Merge the database pull request (role, database and password Secret), then deploy Strix and publish its hostname (pull request 2), once the honeypot has produced data.
 
 **Consequences:** the honeypot can be unexposed by deleting the port forward, without any Git change. The statistics route follows the honeypot, so the website never shows a public API without data behind it.
+
+### 11. Strix database: shared CloudNativePG cluster, own role and database
+
+**Context and problem:** Loki keeps seven days, but the per-bot views need each bot's events for 365 days. Strix therefore needs a durable PostgreSQL database, and the question is which cluster holds it.
+
+**Decision drivers**
+
+- Repository precedent: the product databases of `feather-core` live on the shared cluster `feather-core-cluster-pg`. The one dedicated cluster, `ingot-loadtest-pg`, is for load tests and disables backups.
+- The stored data must be backed up as the other data is: the WAL archive and the daily `ScheduledBackup` to `s3-store` cover the shared cluster.
+- The shared cluster sits near its connection limit (`max_connections: 200`, see the comment in `cluster.yaml`).
+- Bot addresses are personal data and should stay separated by role and database.
+- Operating effort: a second cluster brings its own storage, pods, backup store and alerts.
+
+**Considered options**
+
+- **A. Shared cluster `feather-core-cluster-pg`, database `strix`, role `strix`, session pooler.** Chosen.
+- **B. Dedicated small cluster `strix-pg`**, shaped like `ingot-loadtest-pg`, with its own object store and backup schedule. It isolates the personal data and the connection budget. It costs its own backup configuration, storage and pods on fr01, and one more cluster to monitor. Rejected for now; revisit if the connection or storage budget of A becomes the constraint.
+- **C. Events in SQLite or a file on a volume.** Rejected: two replicas need one shared store and an advisory lock, and a volume sits outside the cluster's backup path.
+
+**Decision**
+
+- Role `strix` in `cluster.yaml`: `login: true`, `connectionLimit: 15`, password from Secret `role-strix` (basic-auth, keys `username` and `password`, the layout of `role-ingot-staging`).
+- Database `strix` (`spec.name: strix`, owner `strix`, `databaseReclaimPolicy: retain`) as a `Database` object in `database/strix.yaml`, the way `ingot-staging` is declared.
+- The application connects through the session pooler `feather-core-cluster-pg-pooler-rw` only. Its advisory locks need session state, so the transaction pooler is not used.
+- Secret `strix-db` in namespace `lanius` carries `STRIX_DATABASE_URL` with the same password. This copies the pattern of `foundation/data/.../database-secrets`. The password is alphanumeric, so the URL needs no escaping.
+- Connection budget: each replica uses at most 5 connections (a pool of 4 and one session that holds the ingest lock), so two replicas use at most 10 of the role's 15. The Strix change must keep its pool within this budget.
+
+**Consequences**
+
+- The role reserves up to 15 of the 200 connection slots. The existing Grafana alert on the cluster's backend count shows the effect.
+- Bot addresses enter the cluster backups. Those backups have no expiry, because `s3-store` sets no `retentionPolicy`, so the 365-day limit does not reach them (open question 7).
+- The database size is not estimated here. Task 10.3 measures it after a week. Option B is revisited if the shared 75 Gi volume or the connection budget becomes tight.
+- The role owns only database `strix`. Task 7.6 checks that it reads no table of another database.
 
 ## Risks / Trade-offs
 
@@ -156,7 +191,7 @@ Facts checked on 2026-12-05 (live cluster read-only, and the repository):
 - **Telemetry budget.** A scan flood raises the Loki ingestion rate of the whole tenant (8 MB/s, burst 16 MB), and the tenant allows 5,000 streams (`max_global_streams_per_user`). Stream labels must stay low-cardinality: the optional hint uses only the event name. Mitigation: small events, the pf limits, and a check of the ingestion metrics during the first scan.
 - **Series budget.** Mimir allows 600,000 active series per user (`max_global_series_per_user`). The honeypot's series are bounded by the normalisation (task 1.2 records the current count).
 - **Firewall mistake.** A wrong filter could leak the VIP route to mkgfire or Ludwigsburg. Mitigation: the `no-advertise` label keeps fr01 out; the manual verification in task 6.1 checks the advertised routes.
-- **Legal and abuse.** Raw addresses are stored for seven days, and the public address will receive abuse reports. Mitigation: documented in the Lanius README and the Launchpad notice; the maintainer reviews the wording.
+- **Legal and abuse.** Bot addresses are published per bot and kept for 365 days in the Strix database, and in the cluster backups for as long as those are kept (no retention policy is set). The public address also receives abuse reports. Mitigation: a legitimate-interest notice on the website with a contact for removal requests; the Outline runbook (task 10.4) describes the removal procedure, which deletes the IP's rows, while backups expire under the retention decision of open question 7; the maintainer reviews the wording.
 
 ## Migration Plan
 
@@ -165,7 +200,8 @@ Facts checked on 2026-12-05 (live cluster read-only, and the repository):
 3. Release Lanius and Strix 0.1.0 (group 2); their code pull requests are already merged.
 4. Merge pull request 1, `feat(products): add the minecraft honeypot`. Flux deploys Lanius on the edge nodes with no public route and no port forward. Verify (group 5).
 5. Expose the honeypot: the fw01 BGP check, the spare address and the pf rules (group 6).
-6. Merge pull request 2, `feat(products): publish the honeypot statistics`, which deploys Strix and its public route. Verify and observe (group 9).
+6. Merge the database pull request, `feat(databases): add the strix database on postgresql` (group 7). It changes no running workload and must merge before step 7.
+7. Merge pull request 2, `feat(products): publish the honeypot statistics`, which deploys Strix and its public route. Verify and observe (group 10).
 
 **Rollback:** delete the fw01 port forward first, so that nothing reaches the honeypot; then revert the pull request that caused the problem (or remove the layer line). Reverting pull request 2 removes the public route only.
 
@@ -177,3 +213,4 @@ Facts checked on 2026-12-05 (live cluster read-only, and the repository):
 4. Whether the Harbor project for the images is private (decides the pull secret; task 2.4 checks it).
 5. Whether Loki needs the label hint (decided by task 1.3).
 6. Whether the Helsinki change's task 5.2 has been completed on fw01 (operator).
+7. Backup retention: `s3-store` sets no `retentionPolicy`, so backups keep bot addresses beyond the 365 days of the database. The maintainer decides the backup retention before the per-bot views go live; decision 11 depends on it.
