@@ -216,6 +216,14 @@ spec:
         connectionLimit: 10
         passwordSecret:
           name: role-ingot-staging
+      # Honeypot statistics (Strix). Connects through the session pooler only: the ingestion lock is a
+      # session-level advisory lock. Capped against max_connections: 200.
+      - name: strix
+        login: true
+        ensure: present
+        connectionLimit: 15
+        passwordSecret:
+          name: role-strix
       # Polaris catalog state (relational-jdbc). Capped against max_connections: 200.
       - name: polaris
         login: true
