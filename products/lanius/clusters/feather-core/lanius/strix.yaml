@@ -48,7 +48,7 @@ spec:
       containers:
         - name: strix
           # Release 1.0.0 (tag without the v prefix, as the release workflow pushes it).
-          image: harbor.onelitefeather.dev/onelitefeather/strix:1.1.0@sha256:5ba5f02429906dc7e20ad0fb4ae6eea7f0812ea04f945af16bb7084e49bc6b96
+          image: harbor.onelitefeather.dev/onelitefeather/strix:1.2.0@sha256:1c98d4c9073463ea9dae9d29d91fcfd6a4164febccc78bc9509889bf63bde704
           imagePullPolicy: IfNotPresent
           ports:
             - name: http
@@ -63,6 +63,8 @@ spec:
               value: http://loki-gateway.grafana.svc.cluster.local
             - name: STRIX_JOB
               value: lanius
+            - name: STRIX_INGEST_INTERVAL
+              value: 5s
             - name: STRIX_ALLOWED_ORIGINS
               value: https://onelitefeather.net
             - name: STRIX_DATABASE_URL
