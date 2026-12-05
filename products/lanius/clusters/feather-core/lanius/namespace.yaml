@@ -1,0 +1,10 @@
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: lanius
+  labels:
+    # restricted enforced: Lanius runs non-root with a read-only root filesystem,
+    # no capabilities and the RuntimeDefault seccomp profile.
+    pod-security.kubernetes.io/enforce: restricted
+    pod-security.kubernetes.io/warn: restricted
+    pod-security.kubernetes.io/audit: restricted

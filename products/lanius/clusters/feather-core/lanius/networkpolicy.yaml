@@ -1,0 +1,78 @@
+# Default deny for every pod of the honeypot, then the only paths it needs: TCP 25565 in from
+# any source (scanners), DNS out, and OTLP to the in-cluster Alloy receiver out. Nothing else.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: default-deny-all
+spec:
+  podSelector: {}
+  policyTypes:
+    - Ingress
+    - Egress
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: allow-minecraft-ingress
+spec:
+  podSelector:
+    matchLabels:
+      app.kubernetes.io/name: lanius
+  policyTypes:
+    - Ingress
+  ingress:
+    # externalTrafficPolicy Local keeps the real client address, so this rule sees it.
+    - from:
+        - ipBlock:
+            cidr: 0.0.0.0/0
+      ports:
+        - protocol: TCP
+          port: 25565
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: allow-dns-egress
+spec:
+  podSelector:
+    matchLabels:
+      app.kubernetes.io/name: lanius
+  policyTypes:
+    - Egress
+  egress:
+    - to:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: kube-system
+          podSelector:
+            matchLabels:
+              k8s-app: kube-dns
+      ports:
+        - protocol: UDP
+          port: 53
+        - protocol: TCP
+          port: 53
+---
+# OTLP over HTTP to alloy-receiver (metrics and logs). The Alloy pods are labelled
+# app.kubernetes.io/instance=alloy-receiver in namespace grafana.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: allow-telemetry-egress
+spec:
+  podSelector:
+    matchLabels:
+      app.kubernetes.io/name: lanius
+  policyTypes:
+    - Egress
+  egress:
+    - to:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: grafana
+          podSelector:
+            matchLabels:
+              app.kubernetes.io/instance: alloy-receiver
+      ports:
+        - protocol: TCP
+          port: 4318

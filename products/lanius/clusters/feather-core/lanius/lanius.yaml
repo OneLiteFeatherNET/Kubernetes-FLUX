@@ -1,0 +1,145 @@
+# Lanius, the low-interaction Minecraft honeypot. Two pods on the Helsinki edge nodes; the
+# VIP 10.200.90.9 is announced to fw01 only from nodes that hold a ready pod (Local traffic
+# policy), so the address goes away with the last pod. Public exposure is a manual fw01 step.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: lanius
+  labels:
+    app.kubernetes.io/name: lanius
+    app.kubernetes.io/component: honeypot
+spec:
+  replicas: 2
+  revisionHistoryLimit: 3
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxUnavailable: 0
+      maxSurge: 1
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: lanius
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: lanius
+        app.kubernetes.io/component: honeypot
+    spec:
+      # feather-high sits below feather-platform (Envoy, system DaemonSets) and above
+      # cloudnet-workload and feather-standard, so the honeypot yields to the platform.
+      priorityClassName: feather-high
+      # Helsinki edge nodes only (hel01-wrk-ed-01..03), tainted node-role.feather/edge.
+      nodeSelector:
+        topology.kubernetes.io/zone: hel01
+      tolerations:
+        - key: node-role.feather/edge
+          operator: Exists
+          effect: NoSchedule
+      # One pod per edge node, so the VIP has two next hops at most and one node failure
+      # leaves the other pod serving.
+      topologySpreadConstraints:
+        - maxSkew: 1
+          topologyKey: kubernetes.io/hostname
+          whenUnsatisfiable: DoNotSchedule
+          labelSelector:
+            matchLabels:
+              app.kubernetes.io/name: lanius
+      automountServiceAccountToken: false
+      imagePullSecrets:
+        - name: harbor-pull
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10001
+        runAsGroup: 10001
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: lanius
+          # Release 1.0.0 (tag without the v prefix, as the release workflow pushes it).
+          image: harbor.onelitefeather.dev/onelitefeather/lanius:1.0.0@sha256:558ce0358379d414fc6f9e9e3c9382d153562cfa3d83e4731533c5baa760e8a2
+          imagePullPolicy: IfNotPresent
+          ports:
+            - name: minecraft
+              containerPort: 25565
+              protocol: TCP
+          env:
+            - name: LANIUS_BIND
+              value: "0.0.0.0:25565"
+            - name: LANIUS_MOTD
+              value: "Welcome to our server"
+            - name: LANIUS_MAX_PLAYERS
+              value: "20"
+            - name: LANIUS_IDLE_TIMEOUT
+              value: "60"
+            - name: OTEL_SERVICE_NAME
+              value: lanius
+            - name: OTEL_EXPORTER_OTLP_ENDPOINT
+              value: http://alloy-receiver.grafana.svc.cluster.local:4318
+            - name: OTEL_EXPORTER_OTLP_PROTOCOL
+              value: http/protobuf
+          resources:
+            requests:
+              cpu: 250m
+              memory: 512Mi
+            limits:
+              cpu: "1"
+              memory: 1Gi
+          readinessProbe:
+            tcpSocket:
+              port: minecraft
+            periodSeconds: 10
+          livenessProbe:
+            tcpSocket:
+              port: minecraft
+            initialDelaySeconds: 20
+            periodSeconds: 20
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            runAsNonRoot: true
+            capabilities:
+              drop:
+                - ALL
+          volumeMounts:
+            - name: tmp
+              mountPath: /tmp
+      volumes:
+        - name: tmp
+          emptyDir:
+            medium: Memory
+            sizeLimit: 64Mi
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: lanius
+spec:
+  maxUnavailable: 1
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: lanius
+---
+# The fixed public VIP from Cilium pool lb-fr01. The hel01 labels select the advertisement
+# hel01-ingress (community 64606:901, announced to fw01 only). no-advertise keeps the address
+# out of lb-ips, so the fr01 peers (mkgfire) never receive it.
+apiVersion: v1
+kind: Service
+metadata:
+  name: lanius
+  annotations:
+    lbipam.cilium.io/ips: "10.200.90.9"
+  labels:
+    app.kubernetes.io/name: lanius
+    bgp.onelite.feather/site: hel01
+    bgp.onelite.feather/no-advertise: "true"
+    onelite.feather/bgp: "announce"
+spec:
+  type: LoadBalancer
+  externalTrafficPolicy: Local
+  selector:
+    app.kubernetes.io/name: lanius
+  ports:
+    - name: minecraft
+      port: 25565
+      targetPort: minecraft
+      protocol: TCP

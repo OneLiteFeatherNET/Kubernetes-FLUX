@@ -1,0 +1,17 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: lanius
+generatorOptions:
+  disableNameSuffixHash: true
+resources:
+  - namespace.yaml
+  - networkpolicy.yaml
+  - lanius.yaml
+
+# Same shared Harbor robot as the other apps in the private `onelitefeather` project
+# (Harbor answers anonymous pulls with 401; see products/otis for the pattern).
+secretGenerator:
+  - name: harbor-pull
+    type: kubernetes.io/dockerconfigjson
+    files:
+      - .dockerconfigjson=harbor.onelitefeather.dev.dockerconfigjson.sops.json
