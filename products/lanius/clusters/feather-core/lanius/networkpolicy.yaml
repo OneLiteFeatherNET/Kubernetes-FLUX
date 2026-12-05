@@ -76,3 +76,105 @@ spec:
       ports:
         - protocol: TCP
           port: 4318
+---
+# Strix (statistics API). Ingress only from the Cloudflare Tunnel connectors; egress only to
+# DNS, the Mimir and Loki gateways on their container port 8080 (the Service ports 80 are
+# translated before the policy applies), and to the session pooler of the shared cluster.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: strix-allow-tunnel-ingress
+spec:
+  podSelector:
+    matchLabels:
+      app.kubernetes.io/name: strix
+  policyTypes:
+    - Ingress
+  ingress:
+    - from:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: cloudflare-tunnel-ingress-controller
+          podSelector:
+            matchLabels:
+              app: controlled-cloudflared-connector
+      ports:
+        - protocol: TCP
+          port: 8080
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: strix-allow-dns-egress
+spec:
+  podSelector:
+    matchLabels:
+      app.kubernetes.io/name: strix
+  policyTypes:
+    - Egress
+  egress:
+    - to:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: kube-system
+          podSelector:
+            matchLabels:
+              k8s-app: kube-dns
+      ports:
+        - protocol: UDP
+          port: 53
+        - protocol: TCP
+          port: 53
+---
+# Mimir and Loki gateway pods in grafana. Their Services listen on port 80, the pods on 8080.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: strix-allow-query-egress
+spec:
+  podSelector:
+    matchLabels:
+      app.kubernetes.io/name: strix
+  policyTypes:
+    - Egress
+  egress:
+    - to:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: grafana
+          podSelector:
+            matchLabels:
+              app.kubernetes.io/component: gateway
+            matchExpressions:
+              - key: app.kubernetes.io/instance
+                operator: In
+                values:
+                  - mimir
+                  - loki
+      ports:
+        - protocol: TCP
+          port: 8080
+---
+# Session pooler only (advisory locks need session state). The transaction pooler (-rw-tx),
+# the read-only pooler and the database pods are not reachable from Strix.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: strix-allow-database-egress
+spec:
+  podSelector:
+    matchLabels:
+      app.kubernetes.io/name: strix
+  policyTypes:
+    - Egress
+  egress:
+    - to:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: cnpg-system
+          podSelector:
+            matchLabels:
+              cnpg.io/poolerName: feather-core-cluster-pg-pooler-rw
+      ports:
+        - protocol: TCP
+          port: 5432
