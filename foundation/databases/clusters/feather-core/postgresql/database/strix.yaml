@@ -1,0 +1,11 @@
+apiVersion: postgresql.cnpg.io/v1
+kind: Database
+metadata:
+  name: strix
+spec:
+  name: strix
+  owner: strix
+  # Keep the database when this CR is deleted; the 365-day bot history must not vanish with the object.
+  databaseReclaimPolicy: retain
+  cluster:
+    name: feather-core-cluster-pg

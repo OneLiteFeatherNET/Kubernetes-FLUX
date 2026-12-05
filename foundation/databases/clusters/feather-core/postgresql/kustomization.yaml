@@ -43,6 +43,7 @@ resources:
   - database/polaris.yaml
   - database/airflow.yaml
   - database/superset.yaml
+  - database/strix.yaml
 
 secretGenerator:
   - name: role-corvus
@@ -235,3 +236,10 @@ secretGenerator:
         cnpg.io/reload: "true"
     envs:
       - roles/superset.sops.env
+  - name: role-strix
+    type: kubernetes.io/basic-auth
+    options:
+      labels:
+        cnpg.io/reload: "true"
+    envs:
+      - roles/strix.sops.env
