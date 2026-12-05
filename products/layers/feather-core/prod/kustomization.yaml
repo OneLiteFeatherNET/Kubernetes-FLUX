@@ -15,3 +15,4 @@ resources:
   - ../../../vulpes/clusters/feather-core/vulpes-generator
   - ../../../blackhole/clusters/feather-core/blackhole
   - ../../../menura/clusters/feather-core/menura
+  - ../../../lanius/clusters/feather-core/lanius
