@@ -48,7 +48,7 @@ spec:
       containers:
         - name: strix
           # Release 1.0.0 (tag without the v prefix, as the release workflow pushes it).
-          image: harbor.onelitefeather.dev/onelitefeather/strix:1.0.1@sha256:22029e50bdf625312b86a2e99e3c5eb7ccf792027890f4f4551f88df57f274d7
+          image: harbor.onelitefeather.dev/onelitefeather/strix:1.1.0@sha256:5ba5f02429906dc7e20ad0fb4ae6eea7f0812ea04f945af16bb7084e49bc6b96
           imagePullPolicy: IfNotPresent
           ports:
             - name: http
