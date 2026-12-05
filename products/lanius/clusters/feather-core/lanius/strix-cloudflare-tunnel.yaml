@@ -1,7 +1,8 @@
 # Public statistics route through the Cloudflare Tunnel, same pattern as menura/ingress.yaml.
-# Only the four paths the website reads are routed; everything else (including /healthz,
-# /readyz and /v1/stats/x) answers 404 at the edge of the tunnel. The tunnel controller creates
-# the DNS record for the host.
+# Only the four path prefixes the website reads are routed (the tunnel controller supports only
+# Prefix); everything else, including /healthz and /readyz, never reaches Strix. Unknown paths
+# below a prefix (e.g. /v1/stats/x) are answered with 404 by Strix itself.
+# The tunnel controller creates the DNS record for the host.
 apiVersion: networking.k8s.io/v1
 kind: Ingress
 metadata:
@@ -15,14 +16,14 @@ spec:
       http:
         paths:
           - path: /v1/stats
-            pathType: Exact
+            pathType: Prefix
             backend:
               service:
                 name: strix
                 port:
                   number: 8080
           - path: /v1/bots
-            pathType: Exact
+            pathType: Prefix
             backend:
               service:
                 name: strix
@@ -36,7 +37,7 @@ spec:
                 port:
                   number: 8080
           - path: /v1/activity
-            pathType: Exact
+            pathType: Prefix
             backend:
               service:
                 name: strix
