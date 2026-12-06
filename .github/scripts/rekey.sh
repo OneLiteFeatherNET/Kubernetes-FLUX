@@ -45,6 +45,8 @@ echo "re-keying ${#FILES[@]} file(s) against $(pwd)/.sops.yaml"
 for f in "${FILES[@]}"; do
   printf '  %s\n' "$f"
   sops updatekeys -y "$f"
+  # New data key: updatekeys only re-wraps the old one, which git history exposes to removed recipients.
+  sops rotate -i "$f"
 done
 echo
 echo "done: ${#FILES[@]} file(s) re-keyed"
