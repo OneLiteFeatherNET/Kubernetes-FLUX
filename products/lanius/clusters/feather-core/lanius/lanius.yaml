@@ -56,7 +56,7 @@ spec:
       containers:
         - name: lanius
           # Release 1.0.0 (tag without the v prefix, as the release workflow pushes it).
-          image: harbor.onelitefeather.dev/onelitefeather/lanius:1.2.0@sha256:f3567b3490f0d55ef7395d33ac2e2ae628621be79547f1ff8e1e039c5a537247
+          image: harbor.onelitefeather.dev/onelitefeather/lanius:1.2.1@sha256:11d95c4df9882d7d13534bbc678bddd6a70aa4ef9eb111fd183b3518ab77d229
           imagePullPolicy: IfNotPresent
           ports:
             - name: minecraft
