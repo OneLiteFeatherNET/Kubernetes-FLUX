@@ -72,6 +72,28 @@ spec:
                 secretKeyRef:
                   name: strix-db
                   key: STRIX_DATABASE_URL
+            # Ban schedule (1h, 6h, 24h, 7d, 30d within 30 days) is Strix's default.
+            - name: STRIX_OPNSENSE_URL
+              value: https://10.200.2.1
+            - name: STRIX_OPNSENSE_ALIAS
+              value: lanius_abuse
+            - name: STRIX_OPNSENSE_API_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: strix-opnsense
+                  key: STRIX_OPNSENSE_API_KEY
+            - name: STRIX_OPNSENSE_API_SECRET
+              valueFrom:
+                secretKeyRef:
+                  name: strix-opnsense
+                  key: STRIX_OPNSENSE_API_SECRET
+            # fw01 serves a self-signed certificate; set in the secret only while no CA file is mounted.
+            - name: STRIX_OPNSENSE_INSECURE_SKIP_VERIFY
+              valueFrom:
+                secretKeyRef:
+                  name: strix-opnsense
+                  key: STRIX_OPNSENSE_INSECURE_SKIP_VERIFY
+                  optional: true
           resources:
             requests:
               cpu: 50m
