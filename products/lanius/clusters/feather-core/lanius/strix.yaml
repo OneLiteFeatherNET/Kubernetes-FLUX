@@ -37,6 +37,10 @@ spec:
             matchLabels:
               app.kubernetes.io/name: strix
       automountServiceAccountToken: false
+      hostAliases:
+        - ip: 10.200.2.1
+          hostnames:
+            - fw01.onelite.feather
       imagePullSecrets:
         - name: harbor-pull
       securityContext:
@@ -72,6 +76,25 @@ spec:
                 secretKeyRef:
                   name: strix-db
                   key: STRIX_DATABASE_URL
+            # Ban schedule (1h, 6h, 24h, 7d, 30d within 30 days) is Strix's default.
+            # fw01's GUI listens on 8444. Its certificate names fw01.onelite.feather, which
+            # hostAliases below maps to the LAN address 10.200.2.1.
+            - name: STRIX_OPNSENSE_URL
+              value: https://fw01.onelite.feather:8444
+            - name: STRIX_OPNSENSE_ALIAS
+              value: lanius_abuse
+            - name: STRIX_OPNSENSE_API_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: strix-opnsense
+                  key: STRIX_OPNSENSE_API_KEY
+            - name: STRIX_OPNSENSE_API_SECRET
+              valueFrom:
+                secretKeyRef:
+                  name: strix-opnsense
+                  key: STRIX_OPNSENSE_API_SECRET
+            - name: STRIX_OPNSENSE_CA_FILE
+              value: /etc/strix/opnsense-ca/ca.crt
           resources:
             requests:
               cpu: 50m
@@ -100,11 +123,17 @@ spec:
           volumeMounts:
             - name: tmp
               mountPath: /tmp
+            - name: opnsense-ca
+              mountPath: /etc/strix/opnsense-ca
+              readOnly: true
       volumes:
         - name: tmp
           emptyDir:
             medium: Memory
             sizeLimit: 16Mi
+        - name: opnsense-ca
+          configMap:
+            name: strix-opnsense-ca
 ---
 apiVersion: policy/v1
 kind: PodDisruptionBudget

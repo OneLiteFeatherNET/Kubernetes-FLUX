@@ -178,3 +178,22 @@ spec:
       ports:
         - protocol: TCP
           port: 5432
+---
+# OPNsense API on fw01 (GUI port 8444) for the lanius_abuse ban table, nothing else on the firewall.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: strix-allow-firewall-egress
+spec:
+  podSelector:
+    matchLabels:
+      app.kubernetes.io/name: strix
+  policyTypes:
+    - Egress
+  egress:
+    - to:
+        - ipBlock:
+            cidr: 10.200.2.1/32
+      ports:
+        - protocol: TCP
+          port: 8444

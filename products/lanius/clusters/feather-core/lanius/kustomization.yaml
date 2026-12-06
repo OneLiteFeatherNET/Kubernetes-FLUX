@@ -21,3 +21,13 @@ secretGenerator:
   - name: strix-db
     envs:
       - strix-db.sops.env
+  # API key of the fw01 user limited to the alias_util privilege (list, add, delete on lanius_abuse).
+  - name: strix-opnsense
+    envs:
+      - strix-opnsense.sops.env
+
+# Root of the OneLiteFeather CA. fw01 sends its intermediate itself, so the root is enough.
+configMapGenerator:
+  - name: strix-opnsense-ca
+    files:
+      - ca.crt=onelitefeather-root-ca.crt
