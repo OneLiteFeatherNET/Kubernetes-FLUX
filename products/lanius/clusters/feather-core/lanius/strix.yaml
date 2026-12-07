@@ -51,8 +51,9 @@ spec:
           type: RuntimeDefault
       containers:
         - name: strix
-          # Release 1.0.0 (tag without the v prefix, as the release workflow pushes it).
-          image: harbor.onelitefeather.dev/onelitefeather/strix:1.4.0@sha256:40aa330b0f2dea89e158b34263f8d17905d85eb3bb08ff32311bf142f639eaf8
+          # Release 1.5.0 code (approximate bot coordinates, /v1/map). The v1.5.0 image push hit
+          # Cloudflare 524s, so this pins the prototype build of main right after it (smaller chunks).
+          image: harbor.onelitefeather.dev/onelitefeather/strix:prototype-cbffc87@sha256:9bd02881335da0cfcd3c709cb8cf8898655a5f876cdb7a45bbfd0406b1592e0d
           imagePullPolicy: IfNotPresent
           ports:
             - name: http
@@ -101,7 +102,8 @@ spec:
               memory: 64Mi
             limits:
               cpu: 200m
-              memory: 128Mi
+              # The DB-IP City file (~130 MB) is memory-mapped; its pages count against the limit.
+              memory: 320Mi
           readinessProbe:
             httpGet:
               path: /readyz
