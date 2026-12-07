@@ -50,3 +50,10 @@ spec:
                 name: strix
                 port:
                   number: 8080
+          - path: /v1/map
+            pathType: Prefix
+            backend:
+              service:
+                name: strix
+                port:
+                  number: 8080
