@@ -53,7 +53,7 @@ spec:
         - name: strix
           # Release 1.5.0 code (approximate bot coordinates, /v1/map). The v1.5.0 image push hit
           # Cloudflare 524s, so this pins the prototype build of main right after it (smaller chunks).
-          image: harbor.onelitefeather.dev/onelitefeather/strix:prototype-cbffc87@sha256:9bd02881335da0cfcd3c709cb8cf8898655a5f876cdb7a45bbfd0406b1592e0d
+          image: harbor.onelitefeather.dev/onelitefeather/strix:1.6.0@sha256:b90e73729ab0f61201fdcacab0b64770473796af9ec2967b6a95f42dd44b1df6
           imagePullPolicy: IfNotPresent
           ports:
             - name: http
