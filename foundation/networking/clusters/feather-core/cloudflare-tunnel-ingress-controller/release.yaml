@@ -42,6 +42,11 @@ spec:
       # via config — it relies on the default scheduler's soft spread. Only the
       # controller pods get explicit pod anti-affinity (below).
       replicaCount: 2
+      # QUIC (the "auto" default) carried request bodies at only 100-300 KB/s
+      # into the cluster, while Harbor itself took 20 MB/s on the same request
+      # through a port-forward. Image pushes timed out with 524. HTTP/2 over
+      # TCP avoids the UDP path.
+      protocol: http2
       pdb:
         enabled: true
         maxUnavailable: 1
