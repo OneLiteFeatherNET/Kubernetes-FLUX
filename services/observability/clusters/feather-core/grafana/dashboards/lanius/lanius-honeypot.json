@@ -933,6 +933,180 @@
         "enableLogDetails": true,
         "dedupStrategy": "none"
       }
+    },
+    {
+      "id": 16,
+      "type": "row",
+      "title": "Simulation",
+      "collapsed": false,
+      "gridPos": {
+        "x": 0,
+        "y": 57,
+        "w": 24,
+        "h": 1
+      },
+      "panels": []
+    },
+    {
+      "id": 17,
+      "type": "timeseries",
+      "title": "Simulated players per pod",
+      "description": "Simulated players online per Lanius pod (lanius_simulated_players). Each pod instance id is a random UUID that changes on every pod restart, so a line starts or ends at each restart. The website shows the maximum across pods (the website value line), never the sum of the pods. No line means the simulation is off in that pod; it is not drawn as zero.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "mimir"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 58,
+        "w": 12,
+        "h": 8
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "mimir"
+          },
+          "expr": "max by (instance) (lanius_simulated_players{job=\"lanius\"})",
+          "editorMode": "code",
+          "range": true,
+          "legendFormat": "pod {{instance}}"
+        },
+        {
+          "refId": "B",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "mimir"
+          },
+          "expr": "max(lanius_simulated_players{job=\"lanius\"})",
+          "editorMode": "code",
+          "range": true,
+          "legendFormat": "website value (max across pods)"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short"
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "showLegend": true,
+          "displayMode": "list",
+          "placement": "bottom"
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      }
+    },
+    {
+      "id": 18,
+      "type": "timeseries",
+      "title": "Simulation interactions per second, by kind",
+      "description": "Simulation interactions per second by kind (lanius_simulation_interactions_total, counter rate). The kinds are not added together and are not a count of bots: a mention or whisper that gets a reply counts twice, once for the question and once for the reply. A kind without a line has had no interactions in the range yet.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "mimir"
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 58,
+        "w": 12,
+        "h": 8
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "mimir"
+          },
+          "expr": "sum by (kind) (rate(lanius_simulation_interactions_total{job=\"lanius\"}[$__rate_interval]))",
+          "editorMode": "code",
+          "range": true,
+          "legendFormat": "{{kind}}"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "reqps"
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "showLegend": true,
+          "displayMode": "table",
+          "placement": "bottom",
+          "calcs": [
+            "mean",
+            "max"
+          ]
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      }
+    },
+    {
+      "id": 19,
+      "type": "bargauge",
+      "title": "Simulation interactions in range, by kind",
+      "description": "Simulation interactions in the selected time range, by kind (rounded increase of lanius_simulation_interactions_total). A mention or whisper that gets a reply counts twice, so the bars are not a count of bots. No total across kinds is shown, because the kinds are not additive. A kind without a bar has no samples yet and shows No data.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "mimir"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 66,
+        "w": 24,
+        "h": 7
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "mimir"
+          },
+          "expr": "round(sum by (kind) (increase(lanius_simulation_interactions_total{job=\"lanius\"}[$__range])))",
+          "editorMode": "code",
+          "instant": true,
+          "range": false,
+          "format": "table",
+          "legendFormat": "{{kind}}"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {},
+        "overrides": []
+      },
+      "options": {
+        "orientation": "horizontal",
+        "displayMode": "gradient",
+        "showUnfilled": true,
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "valueMode": "color",
+        "namePlacement": "auto",
+        "legend": {
+          "showLegend": false,
+          "displayMode": "list",
+          "placement": "bottom"
+        }
+      }
     }
   ]
 }
