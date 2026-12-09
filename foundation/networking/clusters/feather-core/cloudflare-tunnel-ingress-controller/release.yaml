@@ -21,12 +21,15 @@ spec:
         tunnelNameKey: tunnel_name
         apiTokenKey: api_token
     priorityClassName: feather-platform
+    # A 100m CPU limit throttled the controller by up to 60 %: its 1s health
+    # probes timed out and it lost its leader lease ("panic: leader election
+    # lost"), restarting about 110 times in five days.
     resources:
       requests:
         cpu: 50m
         memory: 64Mi
       limits:
-        cpu: 100m
+        cpu: 500m
         memory: 128Mi
     cloudflared:
       # Chart default is tag: latest; pin it so connector upgrades are deliberate.
@@ -43,12 +46,16 @@ spec:
         enabled: true
         maxUnavailable: 1
       priorityClassName: feather-platform
+      # Every request to every tunnelled host passes through these pods.
+      # At 200m they were throttled during large uploads (Harbor image
+      # pushes), QUIC connections dropped with "no recent network activity"
+      # and Cloudflare answered 524.
       resources:
         requests:
-          cpu: 50m
+          cpu: 100m
           memory: 64Mi
         limits:
-          cpu: 200m
+          cpu: "1"
           memory: 256Mi
       # Default keepalive on the connector->origin connection is 90s
       # (cloudflared default). Bursty/gappy origins (e.g. S3 tile uploads
