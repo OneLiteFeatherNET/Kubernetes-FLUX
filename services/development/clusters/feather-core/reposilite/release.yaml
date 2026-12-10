@@ -15,6 +15,15 @@ spec:
                 path: /spec/template/spec/priorityClassName
                 value: feather-standard
   values:
+    # Ingot's own chart, see foundation/sources/clusters/feather-core/sources/ingot-chart-prod.yaml for the pin.
+    # The name overrides keep every object and the immutable selector on `reposilite`, so the switch from the
+    # upstream chart is a rolling update. allInOne serves the dashboard from the server image, as before.
+    nameOverride: reposilite
+    fullnameOverride: reposilite
+    mode: allInOne
+    # The PodDisruptionBudget stays in pdb.yaml, owned by Flux.
+    podDisruptionBudget:
+      enabled: false
     # Ingot is a drop-in fork of Reposilite. `tag` is mandatory, not cosmetic:
     # without it the chart asks for a tag that does not exist. Bump it together
     # with the chart pin above.
@@ -22,6 +31,8 @@ spec:
       name: ghcr.io/onelitefeathernet/ingot
       tag: "1.1.0"
     deployment:
+      shutdown:
+        preStopSeconds: 10
       # Probed against ghcr.io/onelitefeathernet/ingot:1.1.0 in-cluster: comes
       # up 1/1 as uid 1000 with drop-ALL and a read-only rootfs. Data is an
       # emptyDir here (persistence is off), so there is no volume ownership to
@@ -98,6 +109,8 @@ spec:
     probes:
       port: 8080 # The port Reposilite is running on inside the pod.
       scheme: "HTTP" # Scheme to use in GET requests.
+      # 1.1.0 has no /api/status/ready (404). Switch to the chart default with the 2.0.0 image.
+      readinessPath: /api/status/health
       readiness:
         initialDelaySeconds: 30
         periodSeconds: 10
@@ -112,8 +125,10 @@ spec:
         failureThreshold: 3
     persistence:
       enabled: false
+    # A new pod must be ready before an old one goes, and a stopping pod stays in the endpoints for 10 s while
+    # kube-proxy and the tunnel drop it.
     rollingUpdate:
-      maxUnavailable: 1
+      maxUnavailable: 0
       maxSurge: 1
     resources:
       requests:

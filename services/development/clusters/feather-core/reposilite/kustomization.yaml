@@ -9,6 +9,23 @@ resources:
   - pdb.yaml
 patches:
   - path: release.yaml
+  # The chart comes from the Ingot repository at the production pin (ingot-chart-prod in foundation-sources).
+  - target:
+      group: helm.toolkit.fluxcd.io
+      version: v2
+      kind: HelmRelease
+      name: reposilite
+    patch: |-
+      - op: replace
+        path: /spec/chart
+        value:
+          spec:
+            chart: ./charts/ingot
+            sourceRef:
+              kind: GitRepository
+              name: ingot-chart-prod
+              namespace: flux-system
+            reconcileStrategy: Revision
 
 secretGenerator:
   - name: reposilite-secrets

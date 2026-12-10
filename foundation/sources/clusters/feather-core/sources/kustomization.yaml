@@ -38,6 +38,7 @@ resources:
   - stelaris-ui.yaml
   - stelaris-image-automation.yaml
   - ingot-chart.yaml
+  - ingot-chart-prod.yaml
   - ingot-image-automation.yaml
   - vulpes-backend.yaml
   - vulpes-backend-image-automation.yaml
