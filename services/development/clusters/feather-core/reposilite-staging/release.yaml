@@ -54,7 +54,7 @@ spec:
       name: ghcr.io/onelitefeathernet/ingot
       # Follows the nightly tag. The digest is set by the image automation; the chart renders name@digest.
       tag: "nightly"
-      digest: sha256:9b175552ad987944dd2e254bc231b66eddead40723ad29e75c4e96e58195664e # {"$imagepolicy": "flux-system:ingot-staging:digest"}
+      digest: sha256:5a086cf845d50d0b1b8be8d1778c35b510b979759b1c98a430579c0813b5e257 # {"$imagepolicy": "flux-system:ingot-staging:digest"}
     # The MariaDB connection string, read from the key DATABASE of the SOPS-encrypted Secret.
     database:
       existingSecret: reposilite-secrets
