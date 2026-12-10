@@ -12,12 +12,12 @@ spec:
           # NATS seed at 0440: readable by the service user and nobody else, as before.
           - target:
               kind: Deployment
-              name: ingot
+              name: ingot-server
             patch: |
               apiVersion: apps/v1
               kind: Deployment
               metadata:
-                name: ingot
+                name: ingot-server
               spec:
                 template:
                   spec:
@@ -46,7 +46,8 @@ spec:
             digest: sha256:8ed332645000b9a9a363cd4938fab189f4e2f41bd25db11bc320991d6ce29ccc # {"$imagepolicy": "flux-system:ingot-dashboard-staging:digest"}
   values:
     # Ingot's own chart, see foundation/sources/clusters/feather-core/sources/ingot-chart.yaml for the pinned commit.
-    # `fullnameOverride` names the objects ingot and ingot-dashboard. The release name stays reposilite.
+    # `fullnameOverride` names the objects ingot and ingot-dashboard; in split mode the server Deployment
+    # is ingot-server. The release name stays reposilite.
     fullnameOverride: ingot
     mode: split
     image:
