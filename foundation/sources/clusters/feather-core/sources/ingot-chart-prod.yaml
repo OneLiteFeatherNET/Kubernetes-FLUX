@@ -1,0 +1,14 @@
+# The Ingot chart (charts/ingot) for production, read from Git until it is published as OCI. Its own pin, apart
+# from ingot-chart of staging, so that a staging bump never moves production. Bump the commit in a reviewed change
+# after staging has run it.
+apiVersion: source.toolkit.fluxcd.io/v1
+kind: GitRepository
+metadata:
+  name: ingot-chart-prod
+  namespace: flux-system
+spec:
+  interval: 10m
+  url: https://github.com/OneLiteFeatherNET/ingot
+  ref:
+    branch: main
+    commit: b2f07dbb0bc1fab219379b8f5a1d876d9bed8ddd
