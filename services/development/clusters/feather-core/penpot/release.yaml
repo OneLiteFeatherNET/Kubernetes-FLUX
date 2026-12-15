@@ -35,6 +35,8 @@ spec:
   values:
     config:
       publicUri: "https://penpot.onelitefeather.net"
+      # Unset, nginx starts one worker per node CPU (32 on xl workers) and the frontend nears its 1Gi limit.
+      httpServerWorkerProcesses: 2
       # Deviates from the chart default on two points: registration is off
       # (this is a team instance, not a public one) and enable-smtp is absent
       # because the cluster has no shared mail relay. Consequence: no invite
