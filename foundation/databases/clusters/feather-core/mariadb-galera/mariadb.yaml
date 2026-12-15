@@ -6,7 +6,7 @@ metadata:
 #  annotations:
 #    kustomize.toolkit.fluxcd.io/reconcile: disabled
 spec:
-  image: "mariadb:12.3.4@sha256:627879448e584e4483ca080e2278c504e222324a745185b4e313a4e9a5ae3bba"
+  image: "mariadb:13.1.2@sha256:396c449ce655b679f6abca2ecbcf7c2dfe1df233b3f22d83f2db17d5fcd1006c"
   # Without this the entrypoint silently skips mariadb-upgrade on every major
   # bump and leaves stale mysql.* system tables behind.
   env:
