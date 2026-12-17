@@ -49,3 +49,25 @@ patches:
     kind: Deployment
     namespace: flux-system
     name: "(kustomize-controller|helm-controller)"
+# Without the Helm index cache every HelmChart reconcile re-parses index.yaml;
+# source-controller was OOM-killed about daily at 1Gi.
+- patch: |
+    - op: add
+      path: /spec/template/spec/containers/0/args/-
+      value: --helm-cache-max-size=10
+    - op: add
+      path: /spec/template/spec/containers/0/args/-
+      value: --helm-cache-ttl=60m
+    - op: add
+      path: /spec/template/spec/containers/0/args/-
+      value: --helm-cache-purge-interval=5m
+    - op: replace
+      path: /spec/template/spec/containers/0/resources/limits/memory
+      value: 2Gi
+    - op: replace
+      path: /spec/template/spec/containers/0/resources/requests/memory
+      value: 256Mi
+  target:
+    kind: Deployment
+    namespace: flux-system
+    name: source-controller
