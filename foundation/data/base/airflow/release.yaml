@@ -27,5 +27,10 @@ spec:
     ignore:
       # The documented rollout-restart workflow (CLAUDE.md) mutates this.
       - paths: ["/spec/template/metadata/annotations/kubectl.kubernetes.io~1restartedAt"]
-  interval: 1m0s
+      # The chart deletes the finished migration Job (ttlSecondsAfterFinished); "" excludes the whole object.
+      - paths: [""]
+        target:
+          kind: Job
+          name: airflow-run-airflow-migrations
+  interval: 10m0s
   values: {}
