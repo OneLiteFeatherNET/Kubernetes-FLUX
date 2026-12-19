@@ -36,6 +36,12 @@ spec:
         - "192.168.15.0/24"
     connections:
       requireMsgr2: true
+  security:
+    cephx:
+      # Rotate daemon keys from legacy aes to aes256k (Ceph >= 19.2.6); CSI waits for kernel >= 7.0.
+      daemon:
+        keyRotationPolicy: KeyGeneration
+        keyGeneration: 2
   crashCollector:
     disable: false
   logCollector:
