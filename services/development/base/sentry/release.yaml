@@ -16,7 +16,7 @@ spec:
   chart:
     spec:
       chart: sentry
-      version: "37.0.2"
+      version: "37.1.1"
       sourceRef:
         kind: HelmRepository
         name: sentry-kubernetes
