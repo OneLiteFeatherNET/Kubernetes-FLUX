@@ -10,6 +10,8 @@ spec:
   dataDirHostPath: /var/lib/rook
   skipUpgradeChecks: false
   continueUpgradeAfterChecksEvenIfNotHealthy: false
+  # Wait for active+clean PGs between OSD batches (upgrades and cephx key rotation).
+  upgradeOSDRequiresHealthyPGs: true
   mon:
     count: 3
     allowMultiplePerNode: false
