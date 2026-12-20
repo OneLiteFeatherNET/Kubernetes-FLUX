@@ -40,14 +40,14 @@ spec:
               operator: Equal
               value: "true"
               effect: NoSchedule
-          # Requests sized at ~2x the 7-day peak working set (2026-11-21); limits unchanged.
+          # Requests sized at ~2x the 7-day peak working set (2026-11-21). No CPU limit on
+          # registrar, snapshotter and the rbd controller plugin: they were throttled.
           resources:
             registrar:
               requests:
                 cpu: 25m
                 memory: 32Mi
               limits:
-                cpu: 100m
                 memory: 256Mi
             logRotator:
               requests:
@@ -97,14 +97,12 @@ spec:
                 cpu: 25m
                 memory: 64Mi
               limits:
-                cpu: 100m
                 memory: 256Mi
             plugin:
               requests:
                 cpu: 50m
                 memory: 128Mi
               limits:
-                cpu: 500m
                 memory: 1Gi
       cephfs:
         enabled: true
@@ -125,7 +123,6 @@ spec:
                 cpu: 25m
                 memory: 32Mi
               limits:
-                cpu: 100m
                 memory: 256Mi
             logRotator:
               requests:
@@ -175,7 +172,6 @@ spec:
                 cpu: 25m
                 memory: 64Mi
               limits:
-                cpu: 100m
                 memory: 256Mi
             plugin:
               requests:

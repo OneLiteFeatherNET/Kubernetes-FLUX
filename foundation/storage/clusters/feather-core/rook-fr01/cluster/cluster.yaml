@@ -92,11 +92,13 @@ spec:
     managePodBudgets: true
     osdMaintenanceTimeout: 30
     pgHealthCheckTimeout: 0
+  # CPU requests and memory limits follow 14-day P95 CPU / max working set; no CPU limit
+  # on the small sidecars (mgr-sidecar was throttled 96 % of periods).
   resources:
     mgr:
       limits:
         cpu: "1"
-        memory: 1Gi
+        memory: 1344Mi
       requests:
         cpu: 100m
         memory: 512Mi
@@ -112,25 +114,22 @@ spec:
         cpu: "2"
         memory: 6Gi
       requests:
-        cpu: 200m
+        cpu: 350m
         memory: 4Gi
     mgr-sidecar:
       limits:
-        cpu: 200m
         memory: 100Mi
       requests:
         cpu: 100m
         memory: 40Mi
     crashcollector:
       limits:
-        cpu: 100m
         memory: 60Mi
       requests:
         cpu: 15m
         memory: 60Mi
     logcollector:
       limits:
-        cpu: 500m
         memory: 1Gi
       requests:
         cpu: 100m
