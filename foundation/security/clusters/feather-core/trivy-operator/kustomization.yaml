@@ -4,3 +4,12 @@ resources:
   - ../../../base/trivy-operator
 patches:
   - path: release.yaml
+  # A null in a strategic-merge patch deletes the key, so the chart default CPU limit
+  # would come back; a JSON patch keeps the null, which Helm then drops.
+  - target:
+      kind: HelmRelease
+      name: trivy-operator
+    patch: |-
+      - op: add
+        path: /spec/values/trivy/server/resources/limits/cpu
+        value: null

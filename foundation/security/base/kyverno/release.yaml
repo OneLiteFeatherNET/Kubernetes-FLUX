@@ -69,7 +69,8 @@ spec:
       # 128Mi OOM-killed it ~1600 times in 7 days; every restart re-lists all watched resources.
       resources:
         requests:
-          cpu: 10m
+          # 14-day P95 CPU.
+          cpu: 400m
           memory: 256Mi
         limits:
           memory: 512Mi
