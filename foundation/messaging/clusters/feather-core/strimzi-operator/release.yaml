@@ -29,11 +29,11 @@ spec:
         drop:
           - ALL
 
-    # Chart defaults are already sane here (384Mi/1000m limits, 384Mi/200m
-    # requests); pinned explicitly so a chart bump cannot silently change them.
+    # Chart defaults (384Mi/1000m limits, 384Mi/200m requests), pinned explicitly so a
+    # chart bump cannot silently change them; memory limit raised to 576Mi (14-day max).
     resources:
       limits:
-        memory: 384Mi
+        memory: 576Mi
         cpu: 1000m
       requests:
         memory: 384Mi

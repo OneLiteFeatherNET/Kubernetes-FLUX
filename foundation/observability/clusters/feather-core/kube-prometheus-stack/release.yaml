@@ -126,7 +126,7 @@ spec:
         # CRDs cluster-wide needs real headroom on top of the standard
         # collector set.
         limits:
-          memory: 384Mi
+          memory: 576Mi
       # gotk_resource_info comes from kube-state-metrics, not from Flux itself.
       # Do NOT add --custom-resource-state-only: it would replace the chart's
       # collector list and break every other kube-state-metrics dashboard.

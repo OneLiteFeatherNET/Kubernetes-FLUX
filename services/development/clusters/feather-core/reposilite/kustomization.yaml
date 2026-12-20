@@ -26,6 +26,11 @@ patches:
               name: ingot-chart-prod
               namespace: flux-system
             reconcileStrategy: Revision
+      # A null in a strategic-merge patch deletes the key, so the chart default CPU limit
+      # would come back; a JSON patch keeps the null, which Helm then drops.
+      - op: add
+        path: /spec/values/resources/limits/cpu
+        value: null
 
 secretGenerator:
   - name: reposilite-secrets

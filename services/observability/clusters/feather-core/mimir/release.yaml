@@ -158,7 +158,7 @@ spec:
       # usage because fr01-wrk-xl-04 is ~96% requested.
       resources:
         requests:
-          cpu: 100m
+          cpu: 350m
           memory: 2Gi
         limits:
           cpu: "2"
@@ -289,7 +289,7 @@ spec:
       replicas: 2
       resources:
         requests:
-          cpu: 100m
+          cpu: 250m
           memory: 512Mi
         limits:
           cpu: "2"
@@ -311,7 +311,7 @@ spec:
           memory: 224Mi
         limits:
           cpu: "1"
-          memory: 1Gi
+          memory: 1600Mi
       persistentVolume:
         enabled: true
         storageClass: ceph-rbd-fr01
@@ -334,7 +334,7 @@ spec:
           memory: 512Mi
         limits:
           cpu: "2"
-          memory: 1Gi
+          memory: 1344Mi
       affinity:
         nodeAffinity:
           requiredDuringSchedulingIgnoredDuringExecution:

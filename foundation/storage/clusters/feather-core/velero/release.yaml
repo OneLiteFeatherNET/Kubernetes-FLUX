@@ -5,6 +5,10 @@ metadata:
   namespace: velero
 spec:
   values:
+    # The server had no requests at all; 512Mi covers its 14-day max working set.
+    resources:
+      requests:
+        memory: 512Mi
     configuration:
       backupStorageLocation:
         # In-cluster RGW (feather-s3). Bucket velero from objectbucketclaim.yaml. No credential

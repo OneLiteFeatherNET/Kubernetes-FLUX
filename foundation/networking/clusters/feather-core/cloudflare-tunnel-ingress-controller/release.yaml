@@ -23,13 +23,13 @@ spec:
     priorityClassName: feather-platform
     # A 100m CPU limit throttled the controller by up to 60 %: its 1s health
     # probes timed out and it lost its leader lease ("panic: leader election
-    # lost"), restarting about 110 times in five days.
+    # lost"), restarting about 110 times in five days. 500m still throttled 8 %:
+    # no CPU limit now (kustomization.yaml nulls the chart default).
     resources:
       requests:
         cpu: 50m
         memory: 64Mi
       limits:
-        cpu: 500m
         memory: 128Mi
     cloudflared:
       # Chart default is tag: latest; pin it so connector upgrades are deliberate.

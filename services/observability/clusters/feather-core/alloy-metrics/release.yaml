@@ -45,7 +45,7 @@ spec:
         name: alloy-metrics
       resources:
         requests:
-          cpu: 100m
+          cpu: 275m
           memory: 512Mi
           # The remote_write WAL lives on the container writable layer — this
           # StatefulSet has no volumeClaimTemplate. Alloy's own
@@ -55,8 +55,8 @@ spec:
           # gets evicted instead.
           ephemeral-storage: 1Gi
         limits:
-          cpu: "1"
-          memory: 2Gi
+          # No CPU limit: requests set the share, a limit only throttled it.
+          memory: 2816Mi
           ephemeral-storage: 4Gi
       configMap:
         content: |

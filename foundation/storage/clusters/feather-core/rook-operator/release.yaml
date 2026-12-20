@@ -39,13 +39,13 @@ spec:
     monitoring:
       enabled: true
     obcAllowAdditionalConfigFields: "maxObjects,maxSize,bucketOwner,bucketPolicy"
+    # 14-day P95 CPU / max memory: 500m throttled it 85 % of periods and 512Mi OOMKilled it.
     resources:
       limits:
-        cpu: "500m"
-        memory: "512Mi"
+        memory: "768Mi"
       requests:
-        cpu: "100m"
-        memory: "128Mi"
+        cpu: "600m"
+        memory: "640Mi"
     tolerations:
       - effect: NoSchedule
         key: node-role.kubernetes.io/control-plane

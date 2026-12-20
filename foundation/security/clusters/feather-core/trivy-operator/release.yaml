@@ -70,8 +70,8 @@ spec:
           requests:
             cpu: 200m
             memory: 192Mi
+          # No CPU limit (it throttled); kustomization.yaml nulls the chart default.
           limits:
-            cpu: 1
             memory: 1Gi
         securityContext:
           privileged: false

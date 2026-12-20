@@ -75,7 +75,7 @@ spec:
       priorityClassName: feather-standard
       resources:
         requests:
-          cpu: 100m
+          cpu: 275m
           memory: 512Mi
         limits:
           memory: 1Gi

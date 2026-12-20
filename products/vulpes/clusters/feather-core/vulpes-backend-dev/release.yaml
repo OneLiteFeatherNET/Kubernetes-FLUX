@@ -233,11 +233,12 @@ spec:
         value: "us-east-1"
     resources:
       requests:
-        cpu: 100m
+        cpu: 300m
         memory: 448Mi
       limits:
-        cpu: 1
-        memory: 640Mi
+        # Null removes the micronaut chart's default CPU limit (the app was throttled).
+        cpu: null
+        memory: 896Mi
     readinessProbe:
       path: /health/readiness
       initialDelaySeconds: 5

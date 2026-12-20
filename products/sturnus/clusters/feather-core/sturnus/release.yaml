@@ -150,6 +150,22 @@ spec:
         # in local storage.
         STURNUS_CONSOLE_ORIGIN: "https://sturnus.onelitefeather.dev"
 
+    # Chart defaults, except the CPU limit: kustomization.yaml nulls it (throttled).
+    console:
+      resources:
+        requests:
+          cpu: 50m
+          memory: 128Mi
+        limits:
+          memory: 384Mi
+    link:
+      resources:
+        requests:
+          cpu: 50m
+          memory: 64Mi
+        limits:
+          memory: 128Mi
+
     # Exposed via Cloudflare Tunnel (see ingress.yaml): the link callback,
     # the console's API, and the console itself, all on one hostname. The
     # chart's own HTTPRoute stays off, same as outline's httpRoute, so that

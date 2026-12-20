@@ -9,6 +9,18 @@ resources:
   - pdb.yaml
 patches:
   - path: release.yaml
+  # A null in a strategic-merge patch deletes the key, so the chart default CPU limit
+  # would come back; a JSON patch keeps the null, which Helm then drops.
+  - target:
+      kind: HelmRelease
+      name: sturnus
+    patch: |-
+      - op: add
+        path: /spec/values/console/resources/limits/cpu
+        value: null
+      - op: add
+        path: /spec/values/link/resources/limits/cpu
+        value: null
 
 # The chart references this Secret by name through `existingSecret` and hands
 # each component only the keys its own settings class reads, so a key missing
