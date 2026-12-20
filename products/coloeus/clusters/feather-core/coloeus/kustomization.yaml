@@ -9,6 +9,15 @@ resources:
 patches:
   - path: release.yaml
   - path: release-admin.yaml
+  # No CPU limit for the admin UI (it was throttled). A null in a strategic-merge patch deletes
+  # the key and the micronaut chart default (cpu: 1) would come back; a JSON patch keeps the null.
+  - target:
+      kind: HelmRelease
+      name: coloeus-admin
+    patch: |-
+      - op: add
+        path: /spec/values/resources/limits/cpu
+        value: null
 
 secretGenerator:
   - name: harbor-pull

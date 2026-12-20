@@ -115,10 +115,10 @@ spec:
       replicas: 2
       resources:
         requests:
-          cpu: 500m
-          memory: 512Mi
+          cpu: 1300m
+          memory: 1280Mi
         limits:
-          memory: 1Gi
+          memory: 1536Mi
 
     api:
       replicas: 2
@@ -179,6 +179,13 @@ spec:
     ui:
       enabled: true
       proxyApi: true
+      # Chart defaults, except the CPU limit: kustomization.yaml nulls it (throttled).
+      resources:
+        requests:
+          cpu: 50m
+          memory: 64Mi
+        limits:
+          memory: 128Mi
       config:
         apiBaseUrl: /api/v1
         auth:

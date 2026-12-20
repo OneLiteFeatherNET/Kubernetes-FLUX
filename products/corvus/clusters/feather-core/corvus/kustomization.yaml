@@ -11,6 +11,15 @@ resources:
   - serviceaccount-jobs.yaml
 patches:
   - path: release.yaml
+  # A null in a strategic-merge patch deletes the key, so the chart default CPU limit
+  # would come back; a JSON patch keeps the null, which Helm then drops.
+  - target:
+      kind: HelmRelease
+      name: corvus
+    patch: |-
+      - op: add
+        path: /spec/values/ui/resources/limits/cpu
+        value: null
 
 # Every Secret is referenced by name from the chart (see release.yaml); key names are
 # listed in the *.TEMPLATE files next to the encrypted inputs. Stable names mean a

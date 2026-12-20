@@ -225,7 +225,7 @@ spec:
         memory: 512Mi
       limits:
         cpu: 1
-        memory: 768Mi
+        memory: 1Gi
     readinessProbe:
       path: /health/readiness
       initialDelaySeconds: 5
