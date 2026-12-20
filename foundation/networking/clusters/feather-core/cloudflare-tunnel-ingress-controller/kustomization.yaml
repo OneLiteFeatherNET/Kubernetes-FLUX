@@ -8,6 +8,15 @@ resources:
   - pdb.yaml
 patches:
   - path: release.yaml
+  # A null in a strategic-merge patch deletes the key, so the chart default CPU limit
+  # would come back; a JSON patch keeps the null, which Helm then drops.
+  - target:
+      kind: HelmRelease
+      name: cloudflare-tunnel-ingress-controller
+    patch: |-
+      - op: add
+        path: /spec/values/resources/limits/cpu
+        value: null
 
 secretGenerator:
   - name: cloudflare-tunnel-credentials
