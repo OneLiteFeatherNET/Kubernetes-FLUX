@@ -252,7 +252,7 @@ spec:
           cpu: 10m
           memory: 64Mi
         limits:
-          cpu: 100m
+          # No CPU limit: 100m throttled grafana-sc-alerts 18 % of periods.
           memory: 128Mi
       dashboards:
         enabled: true

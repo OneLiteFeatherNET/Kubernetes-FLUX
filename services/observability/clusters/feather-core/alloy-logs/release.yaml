@@ -235,5 +235,5 @@ spec:
           cpu: 100m
           memory: 256Mi
         limits:
-          cpu: 500m
-          memory: 512Mi
+          # No CPU limit: 500m throttled alloy 64 % of periods.
+          memory: 768Mi
