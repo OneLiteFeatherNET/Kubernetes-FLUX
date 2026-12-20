@@ -214,8 +214,8 @@ spec:
       # 768MB, spilling to /tmp/duckdb.
       resources:
         requests:
-          cpu: 500m
-          memory: 2Gi
+          cpu: 100m
+          memory: 768Mi
         limits:
           memory: 8Gi
 
