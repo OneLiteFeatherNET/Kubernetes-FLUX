@@ -109,11 +109,11 @@ spec:
         name: vulpes-generator-dev-base-maven
         usernameKey: username
         passwordKey: password
-    # Chart default request is 256Mi; a cold base build needs more headroom.
-    # The limit comes from release.memoryLimit above.
+    # Chart default request is 256Mi; a cold base build needs more headroom
+    # (14-day max 350Mi). The limit comes from release.memoryLimit above.
     resources:
       requests:
-        memory: 1Gi
+        memory: 512Mi
       # A base build without cache took 2m40s at the chart's 1 CPU, enough
       # for parallel downloads to run into the gateway timeout.
       limits:

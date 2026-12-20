@@ -168,7 +168,7 @@ spec:
         CORVUS_CAPTURE_PARTITIONS: "16"
       resources:
         requests:
-          cpu: 500m
+          cpu: 100m
           memory: 512Mi
         limits:
           memory: 1Gi

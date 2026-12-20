@@ -131,7 +131,7 @@ spec:
       maxSurge: 1
     resources:
       requests:
-        cpu: 600m
+        cpu: 300m
         memory: 256Mi
       limits:
         cpu: 2

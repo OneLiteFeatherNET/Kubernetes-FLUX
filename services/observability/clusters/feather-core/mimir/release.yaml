@@ -181,9 +181,10 @@ spec:
     querier:
       replicas: 2
       # 1 CPU throttled ~25% of periods; OpenCost's 7d allocation took 2.5 min.
+      # The limit stays at 2 for bursts; the request follows the 14-day P95.
       resources:
         requests:
-          cpu: 500m
+          cpu: 100m
           memory: 128Mi
         limits:
           cpu: "2"
@@ -348,29 +349,55 @@ spec:
         storageClass: ceph-rbd-fr01
         size: 10Gi
     # Memcached query caches (off by default); the chart wires their addresses
-    # into the Mimir config and derives pod resources from allocatedMemory.
+    # into the Mimir config. Without `resources` the chart derives memory from
+    # allocatedMemory (x1.2) but hardcodes a 500m CPU request, so resources are set
+    # explicitly: memory = round(allocatedMemory * 1.2), keep it in step.
     results-cache:
       enabled: true
       replicas: 1
       allocatedMemory: 512
+      resources:
+        requests:
+          cpu: 50m
+          memory: 614Mi
+        limits:
+          memory: 614Mi
       nodeSelector:
         topology.kubernetes.io/zone: fr01
     index-cache:
       enabled: true
       replicas: 1
       allocatedMemory: 512
+      resources:
+        requests:
+          cpu: 50m
+          memory: 614Mi
+        limits:
+          memory: 614Mi
       nodeSelector:
         topology.kubernetes.io/zone: fr01
     metadata-cache:
       enabled: true
       replicas: 1
       allocatedMemory: 256
+      resources:
+        requests:
+          cpu: 50m
+          memory: 307Mi
+        limits:
+          memory: 307Mi
       nodeSelector:
         topology.kubernetes.io/zone: fr01
     chunks-cache:
       enabled: true
       replicas: 1
       allocatedMemory: 1024
+      resources:
+        requests:
+          cpu: 50m
+          memory: 1229Mi
+        limits:
+          memory: 1229Mi
       nodeSelector:
         topology.kubernetes.io/zone: fr01
     # Shared by all four memcached caches above.
