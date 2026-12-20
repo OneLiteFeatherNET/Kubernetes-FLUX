@@ -50,7 +50,8 @@ patches:
     namespace: flux-system
     name: "(kustomize-controller|helm-controller)"
 # Without the Helm index cache every HelmChart reconcile re-parses index.yaml;
-# source-controller was OOM-killed about daily at 1Gi.
+# source-controller was OOM-killed about daily at 1Gi (and once more at 2Gi).
+# Requests follow 14-day P95 CPU / max memory; no CPU limit (it was throttled).
 - patch: |
     - op: add
       path: /spec/template/spec/containers/0/args/-
@@ -63,11 +64,38 @@ patches:
       value: --helm-cache-purge-interval=5m
     - op: replace
       path: /spec/template/spec/containers/0/resources/limits/memory
-      value: 2Gi
+      value: 2560Mi
     - op: replace
       path: /spec/template/spec/containers/0/resources/requests/memory
-      value: 256Mi
+      value: 1472Mi
+    - op: replace
+      path: /spec/template/spec/containers/0/resources/requests/cpu
+      value: 450m
+    - op: remove
+      path: /spec/template/spec/containers/0/resources/limits/cpu
   target:
     kind: Deployment
     namespace: flux-system
     name: source-controller
+# Requests follow 14-day P95 CPU / max memory; no CPU limit for kustomize-controller (throttled).
+- patch: |
+    - op: replace
+      path: /spec/template/spec/containers/0/resources/requests/cpu
+      value: 200m
+    - op: replace
+      path: /spec/template/spec/containers/0/resources/requests/memory
+      value: 512Mi
+    - op: remove
+      path: /spec/template/spec/containers/0/resources/limits/cpu
+  target:
+    kind: Deployment
+    namespace: flux-system
+    name: kustomize-controller
+- patch: |
+    - op: replace
+      path: /spec/template/spec/containers/0/resources/requests/memory
+      value: 320Mi
+  target:
+    kind: Deployment
+    namespace: flux-system
+    name: helm-controller
