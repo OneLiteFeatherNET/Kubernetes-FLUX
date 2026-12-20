@@ -129,12 +129,12 @@ spec:
     rollingUpdate:
       maxUnavailable: 1
       maxSurge: 1
+    # No CPU limit (it throttled the server); kustomization.yaml nulls the chart default.
     resources:
       requests:
         cpu: 300m
         memory: 256Mi
       limits:
-        cpu: 2
         memory: 2Gi
     affinity:
       nodeAffinity:
@@ -160,6 +160,13 @@ spec:
       enabled: true
     dashboard:
       replicas: 2
+      # Chart defaults, except the CPU limit: kustomization.yaml nulls it (throttled).
+      resources:
+        requests:
+          cpu: 50m
+          memory: 64Mi
+        limits:
+          memory: 128Mi
       image:
         # Only names the image; the digest above replaces the tag.
         tag: "nightly"

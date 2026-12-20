@@ -204,7 +204,7 @@ spec:
             cpu: 200m
             memory: 1Gi
           limits:
-            memory: 2Gi
+            memory: 2560Mi
       cleanup:
         resources:
           requests:
@@ -233,6 +233,33 @@ spec:
             memory: 1536Mi
           limits:
             memory: 3Gi
+        # The chart's four pools, unchanged except that the default pool requests more CPU
+        # (14-day P95). A list replaces the chart's, so all four must stay listed; a worker's
+        # resources are merged over taskWorker.resources above.
+        workers:
+          - name: default
+            brokerName: default
+            brokerReplicas: 1
+            concurrency: 4
+            replicas: 1
+            resources:
+              requests:
+                cpu: 100m
+          - name: ingest
+            brokerName: ingest
+            brokerReplicas: 1
+            concurrency: 4
+            replicas: 1
+          - name: long
+            brokerName: long
+            brokerReplicas: 1
+            concurrency: 4
+            replicas: 1
+          - name: products
+            brokerName: products
+            brokerReplicas: 1
+            concurrency: 4
+            replicas: 1
       ingestConsumerAttachments:
         resources:
           requests:
@@ -267,7 +294,7 @@ spec:
             cpu: 10m
             memory: 284Mi
           limits:
-            memory: 568Mi
+            memory: 768Mi
       ingestOccurrences:
         resources:
           requests:
@@ -320,7 +347,7 @@ spec:
       processSpans:
         resources:
           requests:
-            cpu: 10m
+            cpu: 150m
             memory: 554Mi
           limits:
             memory: 1108Mi
@@ -412,7 +439,7 @@ spec:
     relay:
       resources:
         requests:
-          cpu: 100m
+          cpu: 200m
           memory: 256Mi
         limits:
           memory: 1Gi

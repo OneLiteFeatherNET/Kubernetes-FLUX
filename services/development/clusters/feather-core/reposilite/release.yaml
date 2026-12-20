@@ -130,12 +130,12 @@ spec:
     rollingUpdate:
       maxUnavailable: 0
       maxSurge: 1
+    # No CPU limit (it throttled the server); kustomization.yaml nulls the chart default.
     resources:
       requests:
         cpu: 200m
         memory: 256Mi
       limits:
-        cpu: 2
         memory: 2Gi
     affinity:
       nodeAffinity:
