@@ -49,7 +49,7 @@ spec:
               # Systran/faster-whisper-large-v3, which is what the old in-process worker ran.
               WHISPER__INFERENCE_DEVICE: cpu
               WHISPER__COMPUTE_TYPE: int8
-              # Match the CPU request below. 0 (the default) lets ctranslate2 guess from the
+              # Match the CPU limit below. 0 (the default) lets ctranslate2 guess from the
               # node's core count, i.e. 16 threads on a pod limited to 4 CPUs.
               WHISPER__CPU_THREADS: "4"
               # -1 keeps the model resident. The default (300 s) would unload it between
@@ -65,9 +65,11 @@ spec:
                 drop:
                   - ALL
             resources:
-              # What the in-process worker needed for the same model on the same nodes.
+              # Memory is what the in-process worker needed for the same model on the same
+              # nodes. The CPU request follows 14-day usage (P95 0.01, model now in vllm);
+              # the limit keeps 4 cores for a transcription burst.
               requests:
-                cpu: "4"
+                cpu: 100m
                 memory: 5Gi
               limits:
                 cpu: "4"

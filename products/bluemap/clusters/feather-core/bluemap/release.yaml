@@ -48,7 +48,7 @@ spec:
         cpu: 2000m
         memory: "1Gi"
       requests:
-        cpu: 500m
+        cpu: 100m
         memory: ".5Gi"
     affinity:
       nodeAffinity:

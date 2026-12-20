@@ -96,6 +96,10 @@ spec:
     bot:
       pdb:
         enabled: false
+      # Requests only; the chart's limits (1 CPU / 1Gi) stay. 14-day usage is far below 1 CPU.
+      resources:
+        requests:
+          cpu: 50m
       env:
         # The one Discord guild this bot serves; any other guild is never acted on.
         # Required and blank in the chart: without it the bot refuses to start.
@@ -103,11 +107,15 @@ spec:
         STURNUS_GUILD_ID: "752527676903784518"
 
     worker:
-      # No resources override: since 0.17.0 the worker decodes nothing. It gates an
-      # array and waits on HTTP, so the chart's own 1 CPU / 1Gi (2Gi limit) fits.
+      # Since 0.17.0 the worker decodes nothing: it gates an array and waits on HTTP.
+      # Requests follow 14-day usage (max 161Mi); the chart's limits (1 CPU / 2Gi) stay.
       # The 4 CPU / 12Gi that used to sit here moved to the speaches Deployment,
       # which is where large-v3 now runs (products/sturnus/.../speaches).
       # Since then the model runs in vllm (products/sturnus/.../vllm).
+      resources:
+        requests:
+          cpu: 50m
+          memory: 256Mi
       env:
         # The one thing the chart cannot know: how long a job may run here.
         # 0.5.0 made the worker transcribe the speech rather than 1% of it,
