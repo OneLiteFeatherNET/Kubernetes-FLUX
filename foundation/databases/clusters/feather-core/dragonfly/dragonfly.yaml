@@ -25,7 +25,8 @@ spec:
   resources:
     requests:
       # Two proactor threads; a low request gave them so little CPU weight that the master stalled for seconds.
-      cpu: 1
+      # 250m covers the measured 14-day max (0.14 cores) with headroom.
+      cpu: 250m
       memory: 512Mi
     limits:
       memory: 1536Mi
