@@ -6,6 +6,9 @@ spec:
   name: step_ca
   owner: step_ca
   # Keep the database when this CR is deleted; it holds the CA's issuance and revocation records.
+  # One-time SQL after creation (not declarative; repeat if the database is ever re-created),
+  # so roles with pg_read_all_data such as metabase_ro cannot connect:
+  #   REVOKE CONNECT ON DATABASE step_ca FROM PUBLIC;
   databaseReclaimPolicy: retain
   cluster:
     name: feather-core-cluster-pg

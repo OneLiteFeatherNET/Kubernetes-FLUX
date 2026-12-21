@@ -9,7 +9,8 @@ patches:
 generatorOptions:
   disableNameSuffixHash: true
 secretGenerator:
-  # PostgreSQL password of role step_ca (same value as the CNPG role secret role-step-ca).
+  # PostgreSQL password of role step_ca. Must stay identical to
+  # foundation/databases/clusters/feather-core/postgresql/roles/step-ca.sops.env: rotate both together.
   - name: step-ca-postgres
     namespace: step-ca
     envs:
