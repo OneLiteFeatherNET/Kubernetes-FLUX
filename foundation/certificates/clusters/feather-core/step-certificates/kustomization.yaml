@@ -2,5 +2,15 @@ apiVersion: kustomize.config.k8s.io/v1beta1
 kind: Kustomization
 resources:
   - ../../../base/step-certificates
+  - pdb.yaml
 patches:
   - path: release.sops.yaml
+  - path: release-ha.yaml
+generatorOptions:
+  disableNameSuffixHash: true
+secretGenerator:
+  # PostgreSQL password of role step_ca (same value as the CNPG role secret role-step-ca).
+  - name: step-ca-postgres
+    namespace: step-ca
+    envs:
+      - postgres.sops.env
