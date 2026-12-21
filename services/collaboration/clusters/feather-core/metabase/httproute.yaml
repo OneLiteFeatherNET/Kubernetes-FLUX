@@ -9,6 +9,7 @@ spec:
       sectionName: https
   hostnames:
     - metabase.apps.onelite.feather
+    - metabase.fr.int.onelitefeather.net
   rules:
     - matches:
         - path:

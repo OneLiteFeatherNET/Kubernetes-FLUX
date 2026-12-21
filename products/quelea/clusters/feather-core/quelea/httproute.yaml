@@ -9,6 +9,7 @@ spec:
       sectionName: https
   hostnames:
     - quelea.apps.onelite.feather
+    - quelea.fr.int.onelitefeather.net
   rules:
     # /v1/events is a long-lived Server-Sent-Events stream: no request or
     # backend deadline, otherwise the gateway cuts it.

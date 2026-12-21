@@ -9,6 +9,7 @@ spec:
       sectionName: https
   hostnames:
     - coloeus.apps.onelite.feather
+    - coloeus.fr.int.onelitefeather.net
   rules:
     # The staff web UI (Nitro) owns /admin; everything else is the backend.
     - matches:

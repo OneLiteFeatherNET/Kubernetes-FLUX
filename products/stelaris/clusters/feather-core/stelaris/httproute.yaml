@@ -11,6 +11,7 @@ spec:
       sectionName: https
   hostnames:
     - stelaris.apps.onelite.feather
+    - stelaris.fr.int.onelitefeather.net
   rules:
     - matches:
         - path:

@@ -13,6 +13,7 @@ spec:
       sectionName: https
   hostnames:
     - harbor.apps.onelite.feather
+    - harbor.fr.int.onelitefeather.net
   rules:
     - matches:
         - path:

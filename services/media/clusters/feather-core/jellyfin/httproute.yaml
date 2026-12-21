@@ -9,6 +9,7 @@ spec:
       sectionName: https
   hostnames:
     - jellyfin.apps.onelite.feather
+    - jellyfin.fr.int.onelitefeather.net
   rules:
     - matches:
         - path:
