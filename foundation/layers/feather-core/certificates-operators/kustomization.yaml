@@ -4,3 +4,4 @@ resources:
   - ../../../certificates/clusters/feather-core/cert-manager
   - ../../../certificates/clusters/feather-core/step-certificates
   - ../../../certificates/clusters/feather-core/step-issuer
+  - ../../../certificates/clusters/feather-core/trust-manager

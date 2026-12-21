@@ -1,0 +1,30 @@
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: trust-manager
+  labels:
+    flux.onelitefeather.dev/remediation: retries-only
+  namespace: cert-manager
+spec:
+  releaseName: trust-manager
+  # The chart issues its webhook certificate through cert-manager.
+  dependsOn:
+    - name: cert-manager
+  chart:
+    spec:
+      chart: trust-manager
+      version: "=v0.26.0"
+      sourceRef:
+        kind: HelmRepository
+        name: jetstack
+        namespace: flux-system
+  install:
+    remediation:
+      retries: 3
+  upgrade:
+    remediation:
+      retries: 3
+  interval: 10m0s
+  # Default values
+  # https://github.com/cert-manager/trust-manager/blob/main/deploy/charts/trust-manager/values.yaml
+  values: {}

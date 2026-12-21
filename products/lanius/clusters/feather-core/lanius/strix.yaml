@@ -135,7 +135,7 @@ spec:
             sizeLimit: 16Mi
         - name: opnsense-ca
           configMap:
-            name: strix-opnsense-ca
+            name: onelitefeather-root-ca
 ---
 apiVersion: policy/v1
 kind: PodDisruptionBudget
