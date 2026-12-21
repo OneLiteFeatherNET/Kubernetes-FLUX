@@ -74,8 +74,8 @@ spec:
         repository: harbor.onelitefeather.dev/onelitefeather/menura-prototype-server
       env:
         MICRONAUT_ENVIRONMENTS: prod,prototype
-        MENURA_WEB_ORIGIN: https://menura-dev.apps.onelite.feather
-        MENURA_AUTH_ISSUER: https://menura-dev.apps.onelite.feather
-        MENURA_AUTH_AUDIENCE: https://menura-dev.apps.onelite.feather
-        MENURA_AUTH_WEB_APP_URL: https://menura-dev.apps.onelite.feather/
-        MENURA_ENTRA_REDIRECT_URI: https://menura-dev.apps.onelite.feather/auth/callback
+        MENURA_WEB_ORIGIN: https://menura-dev.fr.int.onelitefeather.net
+        MENURA_AUTH_ISSUER: https://menura-dev.fr.int.onelitefeather.net
+        MENURA_AUTH_AUDIENCE: https://menura-dev.fr.int.onelitefeather.net
+        MENURA_AUTH_WEB_APP_URL: https://menura-dev.fr.int.onelitefeather.net/
+        MENURA_ENTRA_REDIRECT_URI: https://menura-dev.fr.int.onelitefeather.net/auth/callback

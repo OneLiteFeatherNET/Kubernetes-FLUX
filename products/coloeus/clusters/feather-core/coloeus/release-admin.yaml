@@ -74,7 +74,7 @@ spec:
       - name: COLOEUS_WEB_CLIENT_ID
         value: "d0a2421a-b061-439d-89c3-308eb0aa2c21"
       - name: COLOEUS_WEB_BASE_URL
-        value: "https://coloeus.apps.onelite.feather"
+        value: "https://coloeus.fr.int.onelitefeather.net"
       # The backend's in-cluster service; staff calls go to its /v1/staff API.
       - name: COLOEUS_BACKEND_URL
         value: "http://coloeus-micronaut.coloeus.svc.cluster.local:8080"

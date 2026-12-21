@@ -98,8 +98,8 @@ spec:
     envFromSecret: grafana-azuread
     grafana.ini:
       server:
-        domain: grafana.apps.onelite.feather
-        root_url: https://grafana.apps.onelite.feather
+        domain: grafana.fr.int.onelitefeather.net
+        root_url: https://grafana.fr.int.onelitefeather.net
       dashboards:
         # Path the dashboards sidecar writes to: <folder>/<ConfigMap key>, with the
         # folder coming from the grafana_folder annotation on the ConfigMap.
