@@ -33,6 +33,15 @@ spec:
               - op: add
                 path: /spec/template/spec/priorityClassName
                 value: feather-platform
+              # Required pod anti-affinity on four eligible nodes: a surge pod would need a
+              # fourth free node. Replace one pod at a time instead (PDB keeps two up).
+              - op: add
+                path: /spec/strategy
+                value:
+                  type: RollingUpdate
+                  rollingUpdate:
+                    maxSurge: 0
+                    maxUnavailable: 1
   # Default values
   # https://github.com/smallstep/helm-charts/blob/master/step-certificates/values.yaml
   values: {}
