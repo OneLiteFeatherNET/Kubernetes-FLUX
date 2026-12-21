@@ -224,6 +224,13 @@ spec:
         connectionLimit: 15
         passwordSecret:
           name: role-strix
+      # step-ca (internal CA, 3 replicas). Tiny state; connects through the session pooler.
+      - name: step_ca
+        login: true
+        ensure: present
+        connectionLimit: 10
+        passwordSecret:
+          name: role-step-ca
       # Polaris catalog state (relational-jdbc). Capped against max_connections: 200.
       - name: polaris
         login: true

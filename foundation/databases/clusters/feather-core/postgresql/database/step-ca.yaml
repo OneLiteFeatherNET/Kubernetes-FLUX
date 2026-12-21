@@ -1,0 +1,11 @@
+apiVersion: postgresql.cnpg.io/v1
+kind: Database
+metadata:
+  name: step-ca
+spec:
+  name: step_ca
+  owner: step_ca
+  # Keep the database when this CR is deleted; it holds the CA's issuance and revocation records.
+  databaseReclaimPolicy: retain
+  cluster:
+    name: feather-core-cluster-pg
