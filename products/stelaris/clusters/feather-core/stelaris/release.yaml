@@ -42,8 +42,8 @@ spec:
     # Read by the app at startup from /config.json, which the chart mounts as a
     # Secret. nginx serves that file per request, so changing it needs no rollout.
     config:
-      backendUrl: https://vulpes-backend.apps.onelite.feather
-      generatorUrl: https://vulpes-generator.apps.onelite.feather
+      backendUrl: https://vulpes-backend.fr.int.onelitefeather.net
+      generatorUrl: https://vulpes-generator.fr.int.onelitefeather.net
 
     # The image ships connect-src 'self' https:, because an image that is built
     # once and promoted cannot know its backend. Naming them turns "any HTTPS
@@ -57,7 +57,9 @@ spec:
         style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:;
         font-src 'self' data:; media-src 'self' data: blob:;
         worker-src 'self' blob:; child-src 'self' blob:; manifest-src 'self';
-        connect-src 'self' https://vulpes-backend.apps.onelite.feather
+        connect-src 'self' https://vulpes-backend.fr.int.onelitefeather.net
+        https://vulpes-generator.fr.int.onelitefeather.net
+        https://vulpes-backend.apps.onelite.feather
         https://vulpes-generator.apps.onelite.feather
 
     # Routed through Envoy Gateway via httproute.yaml, not an Ingress.

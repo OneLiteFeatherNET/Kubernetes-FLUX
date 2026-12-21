@@ -94,7 +94,7 @@ spec:
       enabled: false
     webhook:
       enabled: true
-      url: https://n8n.apps.onelite.feather
+      url: https://n8n.fr.int.onelitefeather.net
 
     config:
       timezone: Europe/Berlin

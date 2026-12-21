@@ -45,7 +45,7 @@ spec:
     # Erreichbarkeit läuft über die eigene HTTPRoute (httproute.yaml).
     ingress:
       enabled: false
-    siteUrl: https://metabase.apps.onelite.feather
+    siteUrl: https://metabase.fr.int.onelitefeather.net
 
     timeZone: Europe/Berlin
 
