@@ -4,6 +4,23 @@ metadata:
   name: metabase
   namespace: metabase
 spec:
+  # Role metabase allows 15 connections, one pod pools 10: a surge pod cannot
+  # connect ("too many connections for role") and every upgrade rolls back.
+  # Stop the old pod first; Metabase is internal, a short gap is acceptable.
+  postRenderers:
+    - kustomize:
+        patches:
+          - target:
+              kind: Deployment
+              name: metabase
+            patch: |
+              - op: replace
+                path: /spec/strategy
+                value:
+                  type: RollingUpdate
+                  rollingUpdate:
+                    maxSurge: 0
+                    maxUnavailable: 1
   values:
     # Chart 2.27.8 (newest) still defaults to v0.61.1.x; pin until the chart catches up.
     image:
