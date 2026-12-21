@@ -44,6 +44,7 @@ resources:
   - database/airflow.yaml
   - database/superset.yaml
   - database/strix.yaml
+  - database/step-ca.yaml
 
 secretGenerator:
   - name: role-corvus
@@ -243,3 +244,10 @@ secretGenerator:
         cnpg.io/reload: "true"
     envs:
       - roles/strix.sops.env
+  - name: role-step-ca
+    type: kubernetes.io/basic-auth
+    options:
+      labels:
+        cnpg.io/reload: "true"
+    envs:
+      - roles/step-ca.sops.env
