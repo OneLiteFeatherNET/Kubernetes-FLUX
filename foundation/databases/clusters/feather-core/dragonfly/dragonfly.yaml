@@ -66,7 +66,10 @@ spec:
   # Each pod snapshots to its own ceph-rbd-fr01 PVC, so data survives a full
   # restart instead of only living in memory + replication.
   snapshot:
-    cron: "0 */6 * * *"
+    # Every 15 min: the dataset is ~5 MB, so a snapshot costs nothing, and all
+    # three pods share one Proxmox host in fr01 -- a host reboot would otherwise
+    # lose up to 6 h of writes (outline queues, shlink, n8n, harbor).
+    cron: "*/15 * * * *"
     persistentVolumeClaimSpec:
       storageClassName: ceph-rbd-fr01
       accessModes:
