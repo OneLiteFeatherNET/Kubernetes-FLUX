@@ -1,0 +1,29 @@
+# OneLiteFeather root CA (step-ca), opt-in per namespace label.
+# Root SHA-256: 8E:D1:3E:45:9B:5F:B2:2D:F3:CA:A5:F9:9F:4C:19:D9:B4:0A:46:85:43:62:36:E8:A5:60:9E:61:ED:1A:19:0E
+# valid until 2035-03-13. Public certificate, no secret.
+apiVersion: trust.cert-manager.io/v1alpha1
+kind: Bundle
+metadata:
+  name: onelitefeather-root-ca
+spec:
+  sources:
+    - useDefaultCAs: false
+    - inLine: |
+        -----BEGIN CERTIFICATE-----
+        MIIBwjCCAWmgAwIBAgIQYxIjeKsPaPwVGMfUH++FlDAKBggqhkjOPQQDAjBAMRow
+        GAYDVQQKExFPbmVMaXRlRmVhdGhlciBDQTEiMCAGA1UEAxMZT25lTGl0ZUZlYXRo
+        ZXIgQ0EgUm9vdCBDQTAeFw0yNTAzMTUyMDIyMTZaFw0zNTAzMTMyMDIyMTZaMEAx
+        GjAYBgNVBAoTEU9uZUxpdGVGZWF0aGVyIENBMSIwIAYDVQQDExlPbmVMaXRlRmVh
+        dGhlciBDQSBSb290IENBMFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEmouTyyOr
+        kBGqscprzWxpCNlijTqN9q4asUPLBJsueFv8mNjOUrZ1+gMbM869MCxKzvhFWzQh
+        wDS+7wqUtocFDqNFMEMwDgYDVR0PAQH/BAQDAgEGMBIGA1UdEwEB/wQIMAYBAf8C
+        AQEwHQYDVR0OBBYEFGg5g8JjAFjpHcNDV4EXvCf1j/+tMAoGCCqGSM49BAMCA0cA
+        MEQCICmm1OatTX5epT3+pkNt/GLMt0sAwTTIdIVE2agDnor4AiAVMzFjncqWF2lD
+        2hj8FAI7W1X78F14OCgFirKd/Gg8Nw==
+        -----END CERTIFICATE-----
+  target:
+    configMap:
+      key: ca.crt
+    namespaceSelector:
+      matchLabels:
+        trust.onelitefeather.net/olf-root: "true"
