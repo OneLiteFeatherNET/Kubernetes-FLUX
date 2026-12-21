@@ -27,7 +27,7 @@ spec:
     - kustomize:
         patches:
           - target:
-              kind: StatefulSet
+              kind: Deployment
               name: step-ca-step-certificates
             patch: |
               - op: add

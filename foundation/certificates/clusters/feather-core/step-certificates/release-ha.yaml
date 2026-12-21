@@ -1,0 +1,48 @@
+# HA overlay for step-ca: three replicas on PostgreSQL instead of a single badger pod.
+# Merged over release.sops.yaml (maps merge, so the rest of ca.json stays as it is there).
+# No secrets in here: the DB password reaches step-ca as PGPASSWORD, which pgx reads when
+# the DSN carries none, so ca.json (rendered into a ConfigMap by the chart) stays secret-free.
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: step-ca
+  namespace: step-ca
+spec:
+  values:
+    kind: Deployment
+    replicaCount: 3
+    # The chart never renders `nodeAffinity`; placement lives in `affinity` below.
+    nodeAffinity: null
+    affinity:
+      nodeAffinity:
+        requiredDuringSchedulingIgnoredDuringExecution:
+          nodeSelectorTerms:
+            - matchExpressions:
+                - key: topology.kubernetes.io/zone
+                  operator: In
+                  values:
+                    - fr01
+      podAntiAffinity:
+        requiredDuringSchedulingIgnoredDuringExecution:
+          - topologyKey: kubernetes.io/hostname
+            labelSelector:
+              matchLabels:
+                app.kubernetes.io/name: step-certificates
+                app.kubernetes.io/instance: step-ca
+    ca:
+      db:
+        enabled: false
+      env:
+        - name: PGPASSWORD
+          valueFrom:
+            secretKeyRef:
+              name: step-ca-postgres
+              key: password
+    inject:
+      config:
+        files:
+          ca.json:
+            db:
+              type: postgresql
+              dataSource: postgresql://step_ca@feather-core-cluster-pg-pooler-rw.cnpg-system.svc:5432/step_ca?sslmode=require
+              database: step_ca
