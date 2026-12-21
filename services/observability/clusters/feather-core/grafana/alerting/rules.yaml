@@ -2693,7 +2693,7 @@ groups:
     interval: 60s
     rules:
       - uid: certificate-expiring-soon
-        title: Certificate expiring within 14 days
+        title: Certificate expiring within 7 days
         condition: B
         data:
           - refId: A
@@ -2705,8 +2705,10 @@ groups:
               editorMode: code
               # cert-manager's own metric. The certificate's namespace is in
               # exported_namespace (namespace= is cert-manager, where the
-              # controller runs). Lowest value across the 20 series today is
-              # ~72.7 days, so this will not fire on merge.
+              # controller runs). step-ca certificates live 30 days and renew
+              # with 10 days left (shorten-cert-lifetimes), so the threshold
+              # must stay below 10 or every normal renewal would fire it.
+              # 7 days = renewal has been failing for 3 days.
               # noDataState MUST stay OK: if a Certificate is deleted its
               # series vanishes, and "no certs" is not an emergency.
               expr: min by (exported_namespace, name) ((certmanager_certificate_expiration_timestamp_seconds - time()) / 86400)
@@ -2724,7 +2726,7 @@ groups:
               conditions:
                 - evaluator:
                     params:
-                      - 14
+                      - 7
                     type: lt
                   operator:
                     type: and
@@ -2747,10 +2749,10 @@ groups:
         execErrState: Alerting
         for: 1h
         annotations:
-          summary: "Certificate {{ $labels.name }} in namespace {{ $labels.exported_namespace }} expires in under 14 days and has not renewed."
-          problem: "Certificate expires in <14 days"
+          summary: "Certificate {{ $labels.name }} in namespace {{ $labels.exported_namespace }} expires in under 7 days and has not renewed."
+          problem: "Certificate expires in <7 days"
           service: "cert-manager"
-          threshold: "> 14 days left"
+          threshold: "> 7 days left"
           value_unit: "days left"
           value_fmt: "%.1f"
           object_label: "Certificate"
