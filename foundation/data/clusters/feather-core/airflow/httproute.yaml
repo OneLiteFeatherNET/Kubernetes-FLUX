@@ -12,6 +12,7 @@ spec:
       sectionName: https
   hostnames:
     - airflow.apps.onelite.feather
+    - airflow.fr.int.onelitefeather.net
   rules:
     - matches:
         - path:

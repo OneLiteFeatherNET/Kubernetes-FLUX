@@ -9,6 +9,7 @@ spec:
       sectionName: https
   hostnames:
     - opencost.apps.onelite.feather
+    - opencost.fr.int.onelitefeather.net
   rules:
     - matches:
         - path:

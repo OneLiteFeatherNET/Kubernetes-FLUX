@@ -15,6 +15,7 @@ spec:
       sectionName: https
   hostnames:
     - corvus.apps.onelite.feather
+    - corvus.fr.int.onelitefeather.net
   rules:
     - matches:
         - path:

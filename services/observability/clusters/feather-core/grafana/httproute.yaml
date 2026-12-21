@@ -9,6 +9,7 @@ spec:
       sectionName: https
   hostnames:
     - grafana.apps.onelite.feather
+    - grafana.fr.int.onelitefeather.net
   rules:
     - matches:
         - path:

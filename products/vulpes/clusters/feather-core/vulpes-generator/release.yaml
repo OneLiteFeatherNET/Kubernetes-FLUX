@@ -59,6 +59,7 @@ spec:
           sectionName: https
       hostnames:
         - vulpes-generator.apps.onelite.feather
+        - vulpes-generator.fr.int.onelitefeather.net
       rules:
         - matches:
             - path:
@@ -114,6 +115,7 @@ spec:
                 stelaris-ui:
                   allowed-origins:
                     - https://stelaris.apps.onelite.feather
+                    - https://stelaris.fr.int.onelitefeather.net
             netty:
               access-logger:
                 enabled: true

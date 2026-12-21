@@ -12,6 +12,7 @@ spec:
       sectionName: https
   hostnames:
     - superset.apps.onelite.feather
+    - superset.fr.int.onelitefeather.net
   rules:
     - matches:
         - path:

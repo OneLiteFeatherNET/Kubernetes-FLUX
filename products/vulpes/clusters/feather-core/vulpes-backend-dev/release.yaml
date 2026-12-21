@@ -65,6 +65,7 @@ spec:
           sectionName: https
       hostnames:
         - vulpes-backend-dev.apps.onelite.feather
+        - vulpes-backend-dev.fr.int.onelitefeather.net
       rules:
         - matches:
             - path:
@@ -109,6 +110,7 @@ spec:
                 stelaris-ui:
                   allowed-origins:
                     - https://stelaris-dev.apps.onelite.feather
+                    - https://stelaris-dev.fr.int.onelitefeather.net
                   # Stelaris sends PATCH for partial updates. Listing the set
                   # explicitly replaces Micronaut's implicit any-method default.
                   allowed-methods:

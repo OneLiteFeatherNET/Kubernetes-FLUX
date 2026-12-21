@@ -15,6 +15,7 @@ spec:
     rotationPolicy: Always
   dnsNames:
     - grafana.apps.onelite.feather
+    - grafana.fr.int.onelitefeather.net
 ---
 apiVersion: cert-manager.io/v1
 kind: Certificate
@@ -33,6 +34,7 @@ spec:
     rotationPolicy: Always
   dnsNames:
     - harbor.apps.onelite.feather
+    - harbor.fr.int.onelitefeather.net
 ---
 apiVersion: cert-manager.io/v1
 kind: Certificate
@@ -51,6 +53,7 @@ spec:
     rotationPolicy: Always
   dnsNames:
     - loki.apps.onelite.feather
+    - loki.fr.int.onelitefeather.net
 ---
 apiVersion: cert-manager.io/v1
 kind: Certificate
@@ -69,6 +72,7 @@ spec:
     rotationPolicy: Always
   dnsNames:
     - mimir.apps.onelite.feather
+    - mimir.fr.int.onelitefeather.net
 ---
 apiVersion: cert-manager.io/v1
 kind: Certificate
@@ -87,6 +91,7 @@ spec:
     rotationPolicy: Always
   dnsNames:
     - node-red.apps.onelite.feather
+    - node-red.fr.int.onelitefeather.net
 ---
 apiVersion: cert-manager.io/v1
 kind: Certificate
@@ -105,6 +110,7 @@ spec:
     rotationPolicy: Always
   dnsNames:
     - otis.apps.onelite.feather
+    - otis.fr.int.onelitefeather.net
 ---
 apiVersion: cert-manager.io/v1
 kind: Certificate
@@ -123,6 +129,7 @@ spec:
     rotationPolicy: Always
   dnsNames:
     - quelea.apps.onelite.feather
+    - quelea.fr.int.onelitefeather.net
 ---
 apiVersion: cert-manager.io/v1
 kind: Certificate
@@ -141,6 +148,7 @@ spec:
     rotationPolicy: Always
   dnsNames:
     - coloeus.apps.onelite.feather
+    - coloeus.fr.int.onelitefeather.net
 ---
 apiVersion: cert-manager.io/v1
 kind: Certificate
@@ -159,6 +167,7 @@ spec:
     rotationPolicy: Always
   dnsNames:
     - otis-dev.apps.onelite.feather
+    - otis-dev.fr.int.onelitefeather.net
 ---
 apiVersion: cert-manager.io/v1
 kind: Certificate
@@ -177,6 +186,7 @@ spec:
     rotationPolicy: Always
   dnsNames:
     - s3.apps.onelite.feather
+    - s3.fr.int.onelitefeather.net
 ---
 apiVersion: cert-manager.io/v1
 kind: Certificate
@@ -195,6 +205,7 @@ spec:
     rotationPolicy: Always
   dnsNames:
     - n8n.apps.onelite.feather
+    - n8n.fr.int.onelitefeather.net
 ---
 apiVersion: cert-manager.io/v1
 kind: Certificate
@@ -213,6 +224,7 @@ spec:
     rotationPolicy: Always
   dnsNames:
     - vulpes-backend.apps.onelite.feather
+    - vulpes-backend.fr.int.onelitefeather.net
 ---
 apiVersion: cert-manager.io/v1
 kind: Certificate
@@ -231,6 +243,7 @@ spec:
     rotationPolicy: Always
   dnsNames:
     - vulpes-generator.apps.onelite.feather
+    - vulpes-generator.fr.int.onelitefeather.net
 ---
 apiVersion: cert-manager.io/v1
 kind: Certificate
@@ -249,6 +262,7 @@ spec:
     rotationPolicy: Always
   dnsNames:
     - vulpes-generator-dev.apps.onelite.feather
+    - vulpes-generator-dev.fr.int.onelitefeather.net
 ---
 apiVersion: cert-manager.io/v1
 kind: Certificate
@@ -267,6 +281,7 @@ spec:
     rotationPolicy: Always
   dnsNames:
     - vulpes-backend-dev.apps.onelite.feather
+    - vulpes-backend-dev.fr.int.onelitefeather.net
 ---
 apiVersion: cert-manager.io/v1
 kind: Certificate
@@ -285,6 +300,7 @@ spec:
     rotationPolicy: Always
   dnsNames:
     - tempo.apps.onelite.feather
+    - tempo.fr.int.onelitefeather.net
 ---
 apiVersion: cert-manager.io/v1
 kind: Certificate
@@ -303,6 +319,7 @@ spec:
     rotationPolicy: Always
   dnsNames:
     - otel.apps.onelite.feather
+    - otel.fr.int.onelitefeather.net
 ---
 apiVersion: cert-manager.io/v1
 kind: Certificate
@@ -339,6 +356,7 @@ spec:
     rotationPolicy: Always
   dnsNames:
     - metabase.apps.onelite.feather
+    - metabase.fr.int.onelitefeather.net
 ---
 apiVersion: cert-manager.io/v1
 kind: Certificate
@@ -357,6 +375,7 @@ spec:
     rotationPolicy: Always
   dnsNames:
     - stelaris.apps.onelite.feather
+    - stelaris.fr.int.onelitefeather.net
 ---
 apiVersion: cert-manager.io/v1
 kind: Certificate
@@ -375,6 +394,7 @@ spec:
     rotationPolicy: Always
   dnsNames:
     - stelaris-dev.apps.onelite.feather
+    - stelaris-dev.fr.int.onelitefeather.net
 ---
 apiVersion: cert-manager.io/v1
 kind: Certificate
@@ -393,6 +413,7 @@ spec:
     rotationPolicy: Always
   dnsNames:
     - menura-dev.apps.onelite.feather
+    - menura-dev.fr.int.onelitefeather.net
 ---
 apiVersion: cert-manager.io/v1
 kind: Certificate
@@ -411,6 +432,7 @@ spec:
     rotationPolicy: Always
   dnsNames:
     - files.apps.onelite.feather
+    - files.fr.int.onelitefeather.net
 ---
 apiVersion: cert-manager.io/v1
 kind: Certificate
@@ -429,6 +451,7 @@ spec:
     rotationPolicy: Always
   dnsNames:
     - jellyfin.apps.onelite.feather
+    - jellyfin.fr.int.onelitefeather.net
 ---
 apiVersion: cert-manager.io/v1
 kind: Certificate
@@ -465,6 +488,7 @@ spec:
     rotationPolicy: Always
   dnsNames:
     - opencost.apps.onelite.feather
+    - opencost.fr.int.onelitefeather.net
 ---
 apiVersion: cert-manager.io/v1
 kind: Certificate
@@ -483,6 +507,7 @@ spec:
     rotationPolicy: Always
   dnsNames:
     - nats.apps.onelite.feather
+    - nats.fr.int.onelitefeather.net
 ---
 apiVersion: cert-manager.io/v1
 kind: Certificate
@@ -501,6 +526,7 @@ spec:
     rotationPolicy: Always
   dnsNames:
     - corvus.apps.onelite.feather
+    - corvus.fr.int.onelitefeather.net
 ---
 apiVersion: cert-manager.io/v1
 kind: Certificate
@@ -537,6 +563,7 @@ spec:
     rotationPolicy: Always
   dnsNames:
     - airflow.apps.onelite.feather
+    - airflow.fr.int.onelitefeather.net
 ---
 apiVersion: cert-manager.io/v1
 kind: Certificate
@@ -555,3 +582,4 @@ spec:
     rotationPolicy: Always
   dnsNames:
     - superset.apps.onelite.feather
+    - superset.fr.int.onelitefeather.net

@@ -65,6 +65,7 @@ spec:
       sectionName: https
   hostnames:
     - s3.apps.onelite.feather
+    - s3.fr.int.onelitefeather.net
   rules:
     - matches:
         - path:

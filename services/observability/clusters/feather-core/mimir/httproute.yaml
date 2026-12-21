@@ -9,6 +9,7 @@ spec:
       sectionName: https
   hostnames:
     - mimir.apps.onelite.feather
+    - mimir.fr.int.onelitefeather.net
   rules:
     - matches:
         - path:

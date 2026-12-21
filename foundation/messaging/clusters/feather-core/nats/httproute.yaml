@@ -21,6 +21,7 @@ spec:
       sectionName: https
   hostnames:
     - nats.apps.onelite.feather
+    - nats.fr.int.onelitefeather.net
   rules:
     - matches:
         - path:

@@ -9,6 +9,7 @@ spec:
       sectionName: https
   hostnames:
     - n8n.apps.onelite.feather
+    - n8n.fr.int.onelitefeather.net
   rules:
     - matches:
         - path:

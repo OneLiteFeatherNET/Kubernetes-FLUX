@@ -9,6 +9,7 @@ spec:
       sectionName: https
   hostnames:
     - loki.apps.onelite.feather
+    - loki.fr.int.onelitefeather.net
   rules:
     - matches:
         - path:

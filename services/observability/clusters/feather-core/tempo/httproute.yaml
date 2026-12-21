@@ -9,6 +9,7 @@ spec:
       sectionName: https
   hostnames:
     - tempo.apps.onelite.feather
+    - tempo.fr.int.onelitefeather.net
   rules:
     - matches:
         - path:

@@ -13,6 +13,7 @@ spec:
       sectionName: https
   hostnames:
     - menura-dev.apps.onelite.feather
+    - menura-dev.fr.int.onelitefeather.net
   rules:
     - matches:
         - path:

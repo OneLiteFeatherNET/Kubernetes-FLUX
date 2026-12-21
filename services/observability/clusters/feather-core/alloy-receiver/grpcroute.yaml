@@ -9,6 +9,7 @@ spec:
       sectionName: https
   hostnames:
     - otel.apps.onelite.feather
+    - otel.fr.int.onelitefeather.net
   rules:
     - matches:
         - {}

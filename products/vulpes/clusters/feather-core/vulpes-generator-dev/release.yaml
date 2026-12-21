@@ -50,6 +50,7 @@ spec:
           sectionName: https
       hostnames:
         - vulpes-generator-dev.apps.onelite.feather
+        - vulpes-generator-dev.fr.int.onelitefeather.net
       rules:
         - matches:
             - path:
@@ -136,6 +137,7 @@ spec:
                 stelaris-ui:
                   allowed-origins:
                     - https://stelaris-dev.apps.onelite.feather
+                    - https://stelaris-dev.fr.int.onelitefeather.net
                   # The browser client reads the download file name from this header.
                   exposed-headers:
                     - Content-Disposition

@@ -49,6 +49,7 @@ spec:
           sectionName: https
       hostnames:
         - otis-dev.apps.onelite.feather
+        - otis-dev.fr.int.onelitefeather.net
       rules:
         - matches:
             - path:
