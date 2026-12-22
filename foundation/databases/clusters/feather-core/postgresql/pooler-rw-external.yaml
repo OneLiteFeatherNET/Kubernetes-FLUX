@@ -1,0 +1,24 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: feather-core-cluster-pg-pooler-rw-external
+  namespace: cnpg-system
+  annotations:
+    # External clients (game servers, hosts outside the cluster) reach Postgres
+    # through PgBouncer instead of the primary directly, so their connection
+    # count is bounded by default_pool_size per (user,db) and cannot saturate
+    # max_connections (200). Session mode: HikariCP and LISTEN/NOTIFY work.
+    lbipam.cilium.io/ips: "10.200.90.2"
+spec:
+  type: LoadBalancer
+  # Only nodes with a ready pgbouncer pod announce the VIP; keeps client IPs.
+  externalTrafficPolicy: Local
+  # IP is pinned via the lbipam.cilium.io/ips annotation above; do not also set spec.loadBalancerIP.
+  # Same selector as the operator-managed ClusterIP service of the rw pooler.
+  selector:
+    cnpg.io/poolerName: feather-core-cluster-pg-pooler-rw
+  ports:
+    - name: pgbouncer
+      port: 5432
+      targetPort: pgbouncer
+      protocol: TCP
