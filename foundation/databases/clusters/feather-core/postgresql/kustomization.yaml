@@ -10,6 +10,7 @@ resources:
   - backup.yaml
   - scheduled-backup.yaml
   - pooler-rw.yaml
+  - pooler-rw-external.yaml
   - pooler-rw-tx.yaml
   - pooler-ro.yaml
   - pdb.yaml
