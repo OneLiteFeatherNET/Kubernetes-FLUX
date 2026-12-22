@@ -47,6 +47,7 @@ resources:
   - database/strix.yaml
   - database/step-ca.yaml
   - database/luckperms.yaml
+  - database/prism.yaml
 
 secretGenerator:
   - name: role-corvus
@@ -260,3 +261,10 @@ secretGenerator:
         cnpg.io/reload: "true"
     envs:
       - roles/luckperms.sops.env
+  - name: role-prism
+    type: kubernetes.io/basic-auth
+    options:
+      labels:
+        cnpg.io/reload: "true"
+    envs:
+      - roles/prism.sops.env
