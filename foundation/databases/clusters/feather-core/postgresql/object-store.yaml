@@ -3,6 +3,8 @@ kind: ObjectStore
 metadata:
   name: s3-store
 spec:
+  # Without this, base backups and WALs are kept forever.
+  retentionPolicy: 30d
   configuration:
     destinationPath: s3://feather-core-cluster-pg-backup/backups-fr01
     endpointURL: http://rook-ceph-rgw-feather-s3.rook-ceph-fr01.svc:80
