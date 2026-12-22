@@ -1,0 +1,18 @@
+apiVersion: postgresql.cnpg.io/v1
+kind: Database
+metadata:
+  name: prism
+spec:
+  name: prism
+  owner: prism
+  # Prism block-logging plugin (CloudNet service Survival-1 on mc01), connects from outside the
+  # cluster through the session pooler (10.200.90.2). Prism keeps its tables and stored functions
+  # in the schema "prism". No REVOKE CONNECT FROM PUBLIC here (unlike step_ca): Metabase reads
+  # Prism data via metabase_ro (pg_read_all_data).
+  databaseReclaimPolicy: retain
+  cluster:
+    name: feather-core-cluster-pg
+  schemas:
+    - name: prism
+      owner: prism
+      ensure: present

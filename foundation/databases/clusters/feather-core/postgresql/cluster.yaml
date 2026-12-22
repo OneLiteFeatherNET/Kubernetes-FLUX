@@ -239,6 +239,14 @@ spec:
         connectionLimit: 30
         passwordSecret:
           name: role-luckperms
+      # Prism (Minecraft block logging, Survival-1 on mc01). External client through the session
+      # pooler only; Hikari pool is capped at 10. Capped against max_connections: 200.
+      - name: prism
+        login: true
+        ensure: present
+        connectionLimit: 15
+        passwordSecret:
+          name: role-prism
       # Polaris catalog state (relational-jdbc). Capped against max_connections: 200.
       - name: polaris
         login: true
