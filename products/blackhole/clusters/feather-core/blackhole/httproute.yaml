@@ -1,0 +1,23 @@
+# Internal front door for the Blackhole API, for the CloudNet node mc01 (Velocity
+# plugin blackhole-velocity: catalogue, guard presence, punishments, ...). The
+# public blackhole-api.onelitefeather.net sits behind Cloudflare, which answers
+# the server's calls with a managed challenge (403 "Just a moment..."). Same
+# backend as the Cloudflare tunnel Ingress: blackhole-api-proxy, whose nginx
+# allow-lists the plugin endpoints and returns 404 for everything else.
+# Authentication is unchanged.
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
+metadata:
+  name: blackhole-api
+spec:
+  parentRefs:
+    - name: eg
+      namespace: envoy
+      sectionName: https
+  hostnames:
+    - blackhole-api.apps.onelite.feather
+    - blackhole-api.fr.int.onelitefeather.net
+  rules:
+    - backendRefs:
+        - name: blackhole-api-proxy
+          port: 8080

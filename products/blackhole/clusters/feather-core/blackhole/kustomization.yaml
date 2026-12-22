@@ -6,6 +6,7 @@ generatorOptions:
 resources:
   - ../../../base/blackhole/
   - evidence-bucket.yaml
+  - httproute.yaml
 patches:
   - path: release.yaml
 
