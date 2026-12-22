@@ -583,3 +583,22 @@ spec:
   dnsNames:
     - superset.apps.onelite.feather
     - superset.fr.int.onelitefeather.net
+---
+apiVersion: cert-manager.io/v1
+kind: Certificate
+metadata:
+  name: blackhole-api-apps-onelite-feather
+  namespace: envoy
+spec:
+  secretName: blackhole-api-apps-onelite-feather-tls
+  issuerRef:
+    group: certmanager.step.sm
+    kind: StepClusterIssuer
+    name: step-ca-issuer
+  privateKey:
+    algorithm: RSA
+    size: 2048
+    rotationPolicy: Always
+  dnsNames:
+    - blackhole-api.apps.onelite.feather
+    - blackhole-api.fr.int.onelitefeather.net
