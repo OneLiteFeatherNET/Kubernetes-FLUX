@@ -231,6 +231,14 @@ spec:
         connectionLimit: 10
         passwordSecret:
           name: role-step-ca
+      # LuckPerms on the mc01 game servers (~9 instances). External clients connect via the
+      # session pooler (10.200.90.2); keep each instance's pool small. Capped against max_connections: 200.
+      - name: luckperms
+        login: true
+        ensure: present
+        connectionLimit: 30
+        passwordSecret:
+          name: role-luckperms
       # Polaris catalog state (relational-jdbc). Capped against max_connections: 200.
       - name: polaris
         login: true

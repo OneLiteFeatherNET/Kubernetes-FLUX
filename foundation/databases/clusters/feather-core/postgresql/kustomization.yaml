@@ -46,6 +46,7 @@ resources:
   - database/superset.yaml
   - database/strix.yaml
   - database/step-ca.yaml
+  - database/luckperms.yaml
 
 secretGenerator:
   - name: role-corvus
@@ -252,3 +253,10 @@ secretGenerator:
         cnpg.io/reload: "true"
     envs:
       - roles/step-ca.sops.env
+  - name: role-luckperms
+    type: kubernetes.io/basic-auth
+    options:
+      labels:
+        cnpg.io/reload: "true"
+    envs:
+      - roles/luckperms.sops.env
