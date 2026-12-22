@@ -4,3 +4,4 @@ resources:
   - ../../../certificates/clusters/feather-core/cert-manager-issuers
   - ../../../certificates/clusters/feather-core/internal-certs
   - ../../../certificates/clusters/feather-core/trust-bundles
+  - ../../../certificates/clusters/feather-core/opnsense-certs

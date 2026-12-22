@@ -1,0 +1,58 @@
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: default-deny-all
+spec:
+  podSelector: {}
+  policyTypes:
+    - Ingress
+    - Egress
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: push-allow-dns-egress
+spec:
+  podSelector:
+    matchLabels:
+      app.kubernetes.io/name: opnsense-cert-push
+  policyTypes:
+    - Egress
+  egress:
+    - to:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: kube-system
+          podSelector:
+            matchLabels:
+              k8s-app: kube-dns
+      ports:
+        - protocol: UDP
+          port: 53
+        - protocol: TCP
+          port: 53
+---
+# OPNsense GUI/API port on the firewalls' own addresses (DMZ and transit), nothing else.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: push-allow-firewall-egress
+spec:
+  podSelector:
+    matchLabels:
+      app.kubernetes.io/name: opnsense-cert-push
+  policyTypes:
+    - Egress
+  egress:
+    - to:
+        - ipBlock:
+            cidr: 10.200.2.253/32
+        - ipBlock:
+            cidr: 10.200.2.252/32
+        - ipBlock:
+            cidr: 172.16.249.6/32
+        - ipBlock:
+            cidr: 172.16.249.5/32
+      ports:
+        - protocol: TCP
+          port: 8444

@@ -1,0 +1,20 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: opnsense-certs
+resources:
+  - namespace.yaml
+  - certificates.yaml
+  - networkpolicy.yaml
+  - push-job.yaml
+configMapGenerator:
+  - name: opnsense-cert-push-script
+    files:
+      - push.py
+secretGenerator:
+  # API key of OPNsense user cert-push (privilege "System: Trust: Certificates" only),
+  # created on fw01 and synced to fw02 (HA sync item users).
+  - name: opnsense-cert-push-api
+    envs:
+      - api.sops.env
+    options:
+      disableNameSuffixHash: true

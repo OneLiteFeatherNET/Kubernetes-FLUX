@@ -2952,6 +2952,70 @@ groups:
           check_command: "kubectl get csr | grep kubelet-serving"
         labels:
           severity: warning
+      - uid: opnsense-cert-push-stale
+        title: OPNsense certificate push stale
+        condition: B
+        data:
+          - refId: A
+            relativeTimeRange:
+              from: 600
+              to: 0
+            datasourceUid: mimir
+            model:
+              editorMode: code
+              # 6 h schedule; 13 h = two missed runs. The firewalls' GUI certificates are
+              # not cert-manager Secrets, so certificate-expiring-* cannot see them; this
+              # alert is their expiry guard (30-day certs, renewed with 10 days left).
+              # No data (CronJob never succeeded) alerts too.
+              expr: (time() - max(kube_cronjob_status_last_successful_time{job="kube-state-metrics", namespace="opnsense-certs", cronjob="opnsense-cert-push"})) / 3600
+              instant: true
+              intervalMs: 1000
+              maxDataPoints: 43200
+              range: false
+              refId: A
+          - refId: B
+            relativeTimeRange:
+              from: 600
+              to: 0
+            datasourceUid: '-100'
+            model:
+              conditions:
+                - evaluator:
+                    params:
+                      - 13
+                    type: gt
+                  operator:
+                    type: and
+                  query:
+                    params:
+                      - B
+                  reducer:
+                    params: []
+                    type: last
+                  type: query
+              datasource:
+                type: __expr__
+                uid: '-100'
+              expression: A
+              intervalMs: 1000
+              maxDataPoints: 43200
+              refId: B
+              type: threshold
+        noDataState: Alerting
+        execErrState: Alerting
+        for: 15m
+        annotations:
+          summary: "The OPNsense GUI certificate push has not succeeded for over 13 h (schedule is every 6 h)."
+          problem: "OPNsense certificate push failing"
+          service: "cert-manager"
+          threshold: "< 13 h since last successful push"
+          value_unit: "h since last push"
+          value_fmt: "%.1f"
+          location: "opnsense-certs"
+          check: "Read the last Job's log: a FAILED line names the firewall (API key, network policy, TLS name or the refid of the GUI certificate entry)."
+          check_command: "kubectl -n opnsense-certs logs -l app.kubernetes.io/name=opnsense-cert-push --tail=20"
+        labels:
+          severity: warning
   - orgId: 1
     name: etcd
     folder: Core Services
