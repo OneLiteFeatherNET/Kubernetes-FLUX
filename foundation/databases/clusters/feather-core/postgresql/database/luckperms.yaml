@@ -1,0 +1,11 @@
+apiVersion: postgresql.cnpg.io/v1
+kind: Database
+metadata:
+  name: luckperms
+spec:
+  name: luckperms
+  owner: luckperms
+  # Keep the database when this CR is deleted; it holds all ranks and permissions of the network.
+  databaseReclaimPolicy: retain
+  cluster:
+    name: feather-core-cluster-pg
