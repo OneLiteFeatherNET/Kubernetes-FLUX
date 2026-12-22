@@ -1,0 +1,49 @@
+# Web GUI certificates of the Helsinki OPNsense pair (fw01 MASTER, fw02 BACKUP).
+# Each firewall gets its own names plus the CARP VIP names fw / fw.hel.int (10.200.2.1),
+# so clients that talk to the VIP (Strix) verify against whichever firewall is MASTER.
+# Lifetime comes from step-ca (30 days); push-job.yaml copies them onto the firewalls.
+apiVersion: cert-manager.io/v1
+kind: Certificate
+metadata:
+  name: fw01-gui
+spec:
+  secretName: fw01-gui-tls
+  commonName: fw01.onelite.feather
+  dnsNames:
+    - fw01.onelite.feather
+    - fw01.hel.int.onelitefeather.net
+    - fw.onelite.feather
+    - fw.hel.int.onelitefeather.net
+  privateKey:
+    algorithm: ECDSA
+    size: 256
+    rotationPolicy: Always
+  usages:
+    - server auth
+  issuerRef:
+    group: certmanager.step.sm
+    kind: StepClusterIssuer
+    name: step-ca-issuer
+---
+apiVersion: cert-manager.io/v1
+kind: Certificate
+metadata:
+  name: fw02-gui
+spec:
+  secretName: fw02-gui-tls
+  commonName: fw02.onelite.feather
+  dnsNames:
+    - fw02.onelite.feather
+    - fw02.hel.int.onelitefeather.net
+    - fw.onelite.feather
+    - fw.hel.int.onelitefeather.net
+  privateKey:
+    algorithm: ECDSA
+    size: 256
+    rotationPolicy: Always
+  usages:
+    - server auth
+  issuerRef:
+    group: certmanager.step.sm
+    kind: StepClusterIssuer
+    name: step-ca-issuer

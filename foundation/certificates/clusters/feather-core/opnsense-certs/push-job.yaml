@@ -1,0 +1,82 @@
+# Pushes fw01-gui-tls / fw02-gui-tls onto the firewalls every 6 h (see push.py).
+# A failing push shows up as the alert opnsense-cert-push-stale.
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: opnsense-cert-push
+spec:
+  schedule: "17 */6 * * *"
+  timeZone: Etc/UTC
+  concurrencyPolicy: Forbid
+  startingDeadlineSeconds: 3600
+  successfulJobsHistoryLimit: 3
+  failedJobsHistoryLimit: 3
+  jobTemplate:
+    spec:
+      backoffLimit: 2
+      activeDeadlineSeconds: 600
+      template:
+        metadata:
+          labels:
+            app.kubernetes.io/name: opnsense-cert-push
+        spec:
+          restartPolicy: Never
+          automountServiceAccountToken: false
+          securityContext:
+            runAsNonRoot: true
+            runAsUser: 65534
+            runAsGroup: 65534
+            seccompProfile:
+              type: RuntimeDefault
+          containers:
+            - name: push
+              image: python:3.13-slim@sha256:e48f59cdba69a3cbd9ed2cf0f348d90d45a8d350d98134cf1070bc106ee9ed90
+              command: ["python3", "-I", "/opt/push/push.py"]
+              env:
+                - name: TARGETS
+                  value: fw01.onelite.feather fw02.onelite.feather
+                # refid of the web GUI certificate entry on both firewalls.
+                - name: CERT_REFID
+                  value: 68e1121d00029
+                - name: PYTHONDONTWRITEBYTECODE
+                  value: "1"
+              envFrom:
+                - secretRef:
+                    name: opnsense-cert-push-api
+              securityContext:
+                allowPrivilegeEscalation: false
+                readOnlyRootFilesystem: true
+                capabilities:
+                  drop: [ALL]
+              resources:
+                requests:
+                  cpu: 10m
+                  memory: 32Mi
+                limits:
+                  memory: 128Mi
+              volumeMounts:
+                - name: script
+                  mountPath: /opt/push
+                  readOnly: true
+                - name: root-ca
+                  mountPath: /etc/olf-root
+                  readOnly: true
+                - name: fw01
+                  mountPath: /certs/fw01
+                  readOnly: true
+                - name: fw02
+                  mountPath: /certs/fw02
+                  readOnly: true
+          volumes:
+            - name: script
+              configMap:
+                name: opnsense-cert-push-script
+            - name: root-ca
+              configMap:
+                name: onelitefeather-root-ca
+            - name: fw01
+              secret:
+                secretName: fw01-gui-tls
+            - name: fw02
+              secret:
+                secretName: fw02-gui-tls

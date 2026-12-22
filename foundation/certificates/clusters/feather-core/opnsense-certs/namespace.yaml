@@ -1,0 +1,10 @@
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: opnsense-certs
+  labels:
+    pod-security.kubernetes.io/enforce: restricted
+    pod-security.kubernetes.io/warn: restricted
+    pod-security.kubernetes.io/audit: restricted
+    # The push job verifies the firewalls against the OneLiteFeather root (trust-manager).
+    trust.onelitefeather.net/olf-root: "true"
