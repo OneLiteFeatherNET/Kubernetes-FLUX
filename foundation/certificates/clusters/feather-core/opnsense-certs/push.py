@@ -25,10 +25,16 @@ END = "-----END CERTIFICATE-----"
 
 
 def call(host, path, body=None):
+    headers = {"Authorization": AUTH}
+    data = None
+    if body is not None:
+        # OPNsense answers 400 to a GET that carries a JSON content type.
+        headers["Content-Type"] = "application/json"
+        data = json.dumps(body).encode()
     req = urllib.request.Request(
         f"https://{host}:8444/api/{path}",
-        data=None if body is None else json.dumps(body).encode(),
-        headers={"Authorization": AUTH, "Content-Type": "application/json"},
+        data=data,
+        headers=headers,
         method="GET" if body is None else "POST",
     )
     with urllib.request.urlopen(req, context=CTX, timeout=30) as resp:
