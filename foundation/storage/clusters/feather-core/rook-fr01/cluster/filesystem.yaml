@@ -26,6 +26,14 @@ spec:
                   operator: In
                   values:
                     - storage
+      # Active and standby must not share a node, or draining it stops CephFS.
+      podAntiAffinity:
+        requiredDuringSchedulingIgnoredDuringExecution:
+          - labelSelector:
+              matchLabels:
+                app: rook-ceph-mds
+                rook_file_system: feather-cephfs
+            topologyKey: kubernetes.io/hostname
       tolerations:
         - key: node-role.feather/storage
           operator: Equal
