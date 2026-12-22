@@ -26,9 +26,10 @@ spec:
     enabled: true
     recovery:
       # Off since 2026-11-05: it re-bootstrapped a node while another still held the primary component (3x in the CNI window).
-      # TEMPORARILY ON for the centauri (Proxmox fr01) cold start on 2026-12-22: all three
-      # nodes go down together, so only the operator can re-bootstrap. Revert to false afterwards.
-      enabled: true
+      # For a planned full cold start (all three nodes down) set this to true first; the
+      # operator only re-bootstraps after clusterHealthyTimeout, and reads a changed
+      # timeout only after its leader restarts (2026-12-22 centauri cold start).
+      enabled: false
       minClusterSize: 1
       clusterHealthyTimeout: 30m # > a full SST (~6 min for 42 GB on 2026-11-03) so recovery never restarts pods mid-transfer
       clusterBootstrapTimeout: 20m
