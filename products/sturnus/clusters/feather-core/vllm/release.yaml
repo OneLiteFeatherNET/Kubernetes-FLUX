@@ -46,7 +46,7 @@ spec:
           app:
             image:
               repository: vllm/vllm-openai-cpu
-              tag: v0.35.0-x86_64@sha256:5af55dea0e78377c16e1c54d328e6a39134d62ea6c88374fd6bebe2918977a35
+              tag: v0.36.0-x86_64@sha256:453d726453697120c4cb337f75b51252e8e65134163cc2d06fe215edf907c4eb
             # The image's entrypoint is `vllm serve`; these are its arguments.
             # `whisper-1` is the name Sturnus posts, which the served-model-name maps to
             # openai/whisper-large-v3. The full model, not -turbo, and float32, not a
