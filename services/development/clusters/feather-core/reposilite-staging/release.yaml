@@ -43,7 +43,7 @@ spec:
         images:
           # The dashboard image has no digest value in the chart, so its digest lives here.
           - name: ghcr.io/onelitefeathernet/ingot-dashboard
-            digest: sha256:35f3ec98800b1c51aba2fdf08109ed5395d38e716736dc8b5cbb7a9c9180eec1 # {"$imagepolicy": "flux-system:ingot-dashboard-staging:digest"}
+            digest: sha256:41e2f5294913e831eb5acf045ad83f7092c723ffcecaac21f339d933e221da25 # {"$imagepolicy": "flux-system:ingot-dashboard-staging:digest"}
   values:
     # Ingot's own chart, see foundation/sources/clusters/feather-core/sources/ingot-chart.yaml for the pinned commit.
     # `fullnameOverride` names the objects ingot and ingot-dashboard; in split mode the server Deployment
