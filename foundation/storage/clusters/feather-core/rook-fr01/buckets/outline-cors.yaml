@@ -54,7 +54,7 @@ spec:
           restartPolicy: Never
           containers:
             - name: apply-cors
-              image: amazon/aws-cli:2.43.7@sha256:7c55c4b0a46756763006bc78766dcbcbb30f1642f26a5ec73b31af255bff12bd
+              image: amazon/aws-cli:2.44.10@sha256:6666d51cf623c206e4539b35bcedffa80114c2440a0322bf268921e7565b8ec9
               env:
                 # Credentials des Bucket-Owners, vom ObjectBucketClaim erzeugt.
                 - name: AWS_ACCESS_KEY_ID
